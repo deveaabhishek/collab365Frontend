@@ -1,0 +1,411 @@
+{
+  "source": "docs/backend-contracts/frontend-api-endpoints.md; proposals aligned to docs/team-manager/TEAM_MANAGER_API_MATRIX.json",
+  "updated": "2026-12-12",
+  "confirmedTaskAndSubmissionOperations": 0,
+  "reusedMountedOperations": [
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/login",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/refresh",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/logout",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/me",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/mfa/enrollment/start",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/mfa/enrollment/confirm",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "POST",
+      "path": "/api/v1/auth/mfa/challenge/verify",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/auth/mfa/status",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/me",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/roles/active",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/sessions/current",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/api/v1/notifications/unread-count",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "current account or completed staff session"
+    },
+    {
+      "method": "GET",
+      "path": "/health/ready",
+      "status": "DOCUMENTED_MOUNTED",
+      "scope": "public"
+    }
+  ],
+  "proposedSharedStaffOperations": [
+    {
+      "id": "MEMBER-001",
+      "method": "GET",
+      "path": "/api/v1/staff/me/permissions",
+      "module": "permissions",
+      "action": "Read own action grants",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/permissions",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-002",
+      "method": "GET",
+      "path": "/api/v1/staff/me/scope",
+      "module": "permissions",
+      "action": "Read assigned resource scope",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/permissions",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-003",
+      "method": "GET",
+      "path": "/api/v1/staff/me/teams",
+      "module": "team-overview",
+      "action": "Read assigned team list",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/team-overview",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-004",
+      "method": "GET",
+      "path": "/api/v1/staff/teams/:teamId",
+      "module": "team-overview",
+      "action": "Read assigned team",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/team-overview",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-005",
+      "method": "GET",
+      "path": "/api/v1/staff/tasks",
+      "module": "all-tasks",
+      "action": "List assigned tasks",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/all-tasks",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-006",
+      "method": "GET",
+      "path": "/api/v1/staff/tasks/:taskId",
+      "module": "all-tasks",
+      "action": "Read assigned task",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/all-tasks",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-007",
+      "method": "POST",
+      "path": "/api/v1/staff/tasks/:taskId/transition",
+      "module": "in-progress",
+      "action": "Transition own eligible task",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/in-progress",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-008",
+      "method": "GET",
+      "path": "/api/v1/staff/tasks/:taskId/activity",
+      "module": "all-tasks",
+      "action": "Read assigned task activity",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/all-tasks",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-009",
+      "method": "GET",
+      "path": "/api/v1/staff/tasks/:taskId/comments",
+      "module": "task-comments",
+      "action": "Read assigned task comments",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/task-comments",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-010",
+      "method": "POST",
+      "path": "/api/v1/staff/tasks/:taskId/comments",
+      "module": "task-comments",
+      "action": "Comment on assigned task",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/task-comments",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-011",
+      "method": "GET",
+      "path": "/api/v1/staff/tasks/:taskId/submissions",
+      "module": "my-submissions",
+      "action": "Read own task submissions",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/my-submissions",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    },
+    {
+      "id": "MEMBER-012",
+      "method": "POST",
+      "path": "/api/v1/staff/tasks/:taskId/submissions",
+      "module": "submit-work",
+      "action": "Submit own eligible work",
+      "backendReadiness": "UNMOUNTED_PROPOSAL",
+      "frontendStatus": "BACKEND_BLOCKED",
+      "allowedActorRoles": [
+        "TEAM_MEMBER"
+      ],
+      "requiredPermission": "Backend contract required",
+      "assignmentScope": "Backend contract required",
+      "requestSchema": "Backend contract required",
+      "responseSchema": "Backend contract required",
+      "editableFields": "Backend contract required",
+      "lifecycleTransitions": "Backend contract required where applicable",
+      "paginationFiltering": "Backend contract required where applicable",
+      "errorsAndConflicts": "Backend contract required",
+      "idempotency": "Backend contract required for mutations",
+      "attachmentSecurity": "Backend contract required where applicable",
+      "audit": "Backend contract required",
+      "frontendPage": "/staff/team-member/modules/submit-work",
+      "acceptance": "Allow and deny tests with persisted read-back for mutations",
+      "verifiedEvidence": "None; proposal only"
+    }
+  ]
+}

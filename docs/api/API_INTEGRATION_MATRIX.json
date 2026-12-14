@@ -1,0 +1,659 @@
+[
+  {
+    "method": "GET",
+    "endpoint": "/health",
+    "role": "Public",
+    "clientFunction": "healthApi.health",
+    "uiConnected": false,
+    "testStatus": "LIVE_PUBLIC_GET_200",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/health/live",
+    "role": "Public",
+    "clientFunction": "healthApi.live",
+    "uiConnected": false,
+    "testStatus": "LIVE_PUBLIC_GET_200",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/health/ready",
+    "role": "Public",
+    "clientFunction": "healthApi.ready",
+    "uiConnected": false,
+    "testStatus": "LIVE_PUBLIC_GET_200",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/categories",
+    "role": "Public",
+    "clientFunction": "catalogApi.categories",
+    "uiConnected": true,
+    "testStatus": "LIVE_PUBLIC_GET_200",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/categories/:categoryId",
+    "role": "Public",
+    "clientFunction": "catalogApi.category",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/roles/public",
+    "role": "Public",
+    "clientFunction": "catalogApi.roles",
+    "uiConnected": true,
+    "testStatus": "LIVE_PUBLIC_GET_200",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/register",
+    "role": "Public or refresh credential",
+    "clientFunction": "authApi.register",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/login",
+    "role": "Public or refresh credential",
+    "clientFunction": "authApi.login",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/refresh",
+    "role": "Public or refresh credential",
+    "clientFunction": "refreshOnce",
+    "uiConnected": false,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/reauthenticate",
+    "role": "Authenticated",
+    "clientFunction": "authApi.reauthenticate",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/switch-role",
+    "role": "Authenticated",
+    "clientFunction": "authApi.switchRole",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/logout",
+    "role": "Authenticated",
+    "clientFunction": "authApi.logout",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/me",
+    "role": "Authenticated",
+    "clientFunction": "authApi.me",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/mfa/enrollment/start",
+    "role": "Staff challenge or authorized staff",
+    "clientFunction": "authApi.enrollmentStart",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/mfa/enrollment/confirm",
+    "role": "Staff challenge or authorized staff",
+    "clientFunction": "authApi.enrollmentConfirm",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/mfa/challenge/verify",
+    "role": "Staff challenge or authorized staff",
+    "clientFunction": "authApi.challengeVerify",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/mfa/recovery-requests",
+    "role": "Staff challenge or authorized staff",
+    "clientFunction": "authApi.recoveryRequest",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/mfa/recovery-requests/:requestId/approve",
+    "role": "Staff challenge or authorized staff",
+    "clientFunction": "authApi.recoveryApprove",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/auth/mfa/status",
+    "role": "Staff challenge or authorized staff",
+    "clientFunction": "authApi.mfaStatus",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": "Staff enrollment not tested"
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/auth/mfa/factor/replace",
+    "role": "Staff challenge or authorized staff",
+    "clientFunction": "authApi.factorReplace",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/sessions",
+    "role": "Authenticated",
+    "clientFunction": "sessionsApi.list",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/sessions/current",
+    "role": "Authenticated",
+    "clientFunction": "sessionsApi.current",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/sessions/:sessionId",
+    "role": "Authenticated",
+    "clientFunction": "sessionsApi.detail",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "DELETE",
+    "endpoint": "/api/v1/sessions/:sessionId",
+    "role": "Authenticated",
+    "clientFunction": "sessionsApi.revoke",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/sessions/revoke-others",
+    "role": "Authenticated",
+    "clientFunction": "sessionsApi.revokeOthers",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/sessions/revoke-all",
+    "role": "Authenticated",
+    "clientFunction": "sessionsApi.revokeAll",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/roles/me",
+    "role": "Authenticated",
+    "clientFunction": "rolesApi.mine",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/roles/active",
+    "role": "Authenticated",
+    "clientFunction": "rolesApi.active",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/individuals/me",
+    "role": "INDIVIDUAL",
+    "clientFunction": "individualApi.create",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/individuals/me",
+    "role": "INDIVIDUAL",
+    "clientFunction": "individualApi.get",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PATCH",
+    "endpoint": "/api/v1/individuals/me",
+    "role": "INDIVIDUAL",
+    "clientFunction": "individualApi.update",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/individuals/me/dashboard",
+    "role": "INDIVIDUAL",
+    "clientFunction": "individualApi.dashboard",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/influencers/me",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.create",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/me",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.get",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PATCH",
+    "endpoint": "/api/v1/influencers/me",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.update",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/me/categories",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.categories",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PUT",
+    "endpoint": "/api/v1/influencers/me/categories",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.setCategories",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/me/languages",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.languages",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PUT",
+    "endpoint": "/api/v1/influencers/me/languages",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.setLanguages",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/me/pricing",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.pricing",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PUT",
+    "endpoint": "/api/v1/influencers/me/pricing",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.setPricing",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/me/availability",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.availability",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PUT",
+    "endpoint": "/api/v1/influencers/me/availability",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.setAvailability",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/me/dashboard",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.dashboard",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/me/portfolio",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.portfolio",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/influencers/me/portfolio",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.addPortfolio",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PATCH",
+    "endpoint": "/api/v1/influencers/me/portfolio/:itemId",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.editPortfolio",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "DELETE",
+    "endpoint": "/api/v1/influencers/me/portfolio/:itemId",
+    "role": "INFLUENCER",
+    "clientFunction": "influencerApi.deletePortfolio",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/:id",
+    "role": "Public",
+    "clientFunction": "influencerApi.publicProfile",
+    "uiConnected": true,
+    "testStatus": "LIVE_PRIVATE_DENIED_404",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/influencers/:id/portfolio",
+    "role": "Public",
+    "clientFunction": "influencerApi.publicPortfolio",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/organizations",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.create",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/organizations",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.list",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/organizations/:id",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.get",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PATCH",
+    "endpoint": "/api/v1/organizations/:id",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.update",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/organizations/:id/members",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.members",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/organizations/invitations/accept",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.acceptInvitation",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/organizations/:id/invitations",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.invite",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": "Local delivery unavailable"
+  },
+  {
+    "method": "DELETE",
+    "endpoint": "/api/v1/organizations/:id/invitations/:invitationId",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.revokeInvitation",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/organizations/:id/ownership-transfers",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.transfer",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/organizations/:id/ownership-transfers/:transferId/accept",
+    "role": "Authorized organization member",
+    "clientFunction": "organizationApi.acceptTransfer",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/notifications",
+    "role": "Authenticated",
+    "clientFunction": "notificationsApi.list",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/notifications/unread-count",
+    "role": "Authenticated",
+    "clientFunction": "notificationsApi.unreadCount",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/notifications/:id",
+    "role": "Authenticated",
+    "clientFunction": "notificationsApi.get",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/notifications/:id/read",
+    "role": "Authenticated",
+    "clientFunction": "notificationsApi.read",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/notifications/read-all",
+    "role": "Authenticated",
+    "clientFunction": "notificationsApi.readAll",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/notifications/preferences",
+    "role": "Authenticated",
+    "clientFunction": "notificationsApi.preferences",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "PATCH",
+    "endpoint": "/api/v1/notifications/preferences",
+    "role": "Authenticated",
+    "clientFunction": "notificationsApi.setPreference",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/onboarding",
+    "role": "Authenticated",
+    "clientFunction": "onboardingApi.get",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/onboarding/progress",
+    "role": "Authenticated",
+    "clientFunction": "onboardingApi.progress",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/onboarding/:role",
+    "role": "Authenticated",
+    "clientFunction": "onboardingApi.role",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "POST",
+    "endpoint": "/api/v1/onboarding/steps",
+    "role": "Authenticated",
+    "clientFunction": "onboardingApi.completeStep",
+    "uiConnected": true,
+    "testStatus": "NOT_VERIFIED",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/privacy/preferences",
+    "role": "Authenticated",
+    "clientFunction": "privacyApi.preferences",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  },
+  {
+    "method": "GET",
+    "endpoint": "/api/v1/privacy/consents",
+    "role": "Authenticated",
+    "clientFunction": "privacyApi.consents",
+    "uiConnected": true,
+    "testStatus": "LIVE_AUTH_2XX",
+    "backendBlocker": ""
+  }
+]
