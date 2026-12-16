@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { authApi, organizationApi } from '../../api/endpoints'
 import { useAuth } from '../../features/auth/useAuth'
 import { Button, Card, Input, Notice, PageTitle } from '../../components/ui'
-import { errorMessage, items, label } from '../../lib/data'
+import { errorMessage, items, label, record } from '../../lib/data'
 
 export default function OrganizationsPage() {
   const { user } = useAuth()
@@ -36,6 +36,8 @@ export default function OrganizationsPage() {
       await client.invalidateQueries({ queryKey: ['organizations'] })
       await client.invalidateQueries({ queryKey: ['members'] })
       await client.invalidateQueries({ queryKey: ['organization'] })
+      await client.invalidateQueries({ queryKey: ['onboarding-progress'] })
+      await client.invalidateQueries({ queryKey: ['onboarding-role', user?.activeRole] })
       toast.success('Request completed')
     } catch (error) {
       toast.error(errorMessage(error))
@@ -166,7 +168,7 @@ export default function OrganizationsPage() {
           )}
         </Card>
       </div>
-      {selected && <Card className="mt-6"><h2 className="text-xl font-semibold">Organization details</h2>{details.isLoading ? <p className="mt-3">Loading details…</p> : details.isError ? <p className="mt-3 text-red-600">Details are unavailable for this organization.</p> : <p className="mt-3 text-sm text-slate-600">Selected organization details loaded.</p>}<div className="mt-4 flex flex-wrap gap-3"><Input value={updatedName} onChange={(event) => setUpdatedName(event.target.value)} placeholder="New organization name" /><Button disabled={!updatedName.trim()} onClick={() => run(() => organizationApi.update(selected, updatedName.trim()))}>Update name</Button></div><div className="mt-8"><h3 className="font-semibold">Transfer ownership</h3><p className="mt-2 text-sm text-slate-600">Requires a recent password confirmation and an eligible member ID.</p><div className="mt-3 grid gap-3 sm:grid-cols-2"><Input value={recipientId} onChange={(event) => setRecipientId(event.target.value)} placeholder="Recipient user ID" /><Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" /></div><Button className="mt-3" disabled={!recipientId || !password} onClick={() => { if (window.confirm('Start ownership transfer to this user?')) run(async () => { await authApi.reauthenticate(password); await organizationApi.transfer(selected, recipientId) }) }}>Start transfer</Button></div><div className="mt-8"><h3 className="font-semibold">Accept ownership transfer</h3><p className="mt-2 text-sm text-slate-600">Enter a transfer ID issued to your account.</p><div className="mt-3 flex flex-wrap gap-3"><Input value={transferId} onChange={(event) => setTransferId(event.target.value)} placeholder="Transfer ID" /><Button disabled={!transferId} onClick={() => run(() => organizationApi.acceptTransfer(selected, transferId))}>Accept transfer</Button></div></div></Card>}
+      {selected && <Card className="mt-6"><h2 className="text-xl font-semibold">Organization details</h2>{details.isLoading ? <p className="mt-3">Loading details…</p> : details.isError ? <p className="mt-3 text-red-600">Details are unavailable for this organization.</p> : <p className="mt-3 text-sm text-slate-600">{label(record(details.data).name, 'Organization')} · {label(record(details.data).type)} · {label(record(details.data).slug)}</p>}<div className="mt-4 flex flex-wrap gap-3"><Input value={updatedName} onChange={(event) => setUpdatedName(event.target.value)} placeholder="New organization name" /><Button disabled={!updatedName.trim()} onClick={() => run(() => organizationApi.update(selected, updatedName.trim()))}>Update name</Button></div><div className="mt-8"><h3 className="font-semibold">Transfer ownership</h3><p className="mt-2 text-sm text-slate-600">Requires a recent password confirmation and an eligible member ID.</p><div className="mt-3 grid gap-3 sm:grid-cols-2"><Input value={recipientId} onChange={(event) => setRecipientId(event.target.value)} placeholder="Recipient user ID" /><Input type="password" value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Your password" /></div><Button className="mt-3" disabled={!recipientId || !password} onClick={() => { if (window.confirm('Start ownership transfer to this user?')) run(async () => { await authApi.reauthenticate(password); await organizationApi.transfer(selected, recipientId) }) }}>Start transfer</Button></div><div className="mt-8"><h3 className="font-semibold">Accept ownership transfer</h3><p className="mt-2 text-sm text-slate-600">Enter a transfer ID issued to your account.</p><div className="mt-3 flex flex-wrap gap-3"><Input value={transferId} onChange={(event) => setTransferId(event.target.value)} placeholder="Transfer ID" /><Button disabled={!transferId} onClick={() => run(() => organizationApi.acceptTransfer(selected, transferId))}>Accept transfer</Button></div></div></Card>}
       <Card className="mt-6">
         <h2 className="text-xl font-semibold">Accept an invitation</h2>
         <p className="mt-2 text-sm text-slate-600">

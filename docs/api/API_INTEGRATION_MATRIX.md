@@ -1,79 +1,81 @@
-# API integration matrix
+# API endpoint inventory
 
-Generated from the copied 11 December 2026 contract with `npm run matrix`. All 73 client methods are implemented in the central API layer. UI wiring does not imply a verified workflow. Six public-role accounts logged in; individual and influencer self-profile writes were verified on dedicated local accounts. One private influencer profile correctly returned 404 to an unauthenticated public read. Staff MFA, organization writes and other unmarked operations remain unverified.
+Generated with `npm run matrix` from the [73-operation baseline](../backend-contracts/frontend-api-endpoints.md) and current frontend source. All rows were documented as mounted on 11 December 2026. Current mount, controllers, backend services, per-route database dependencies, exact response validators, and server error enums could not be verified. The [JSON inventory](API_INTEGRATION_MATRIX.json) represents these unknowns explicitly. Historical HTTP results and controlled browser/MSW coverage are separate from live acceptance.
 
-| API endpoint | Method | Role | Client function | UI connected | Test status | Backend blocker |
+The [later tracker](../backend-contracts/final-backend-completion-tracker.md) reports eight nonproduction upload routes without giving their exact paths. They have no frontend upload transport. The baseline also documents a conditional nonproduction server-to-server Razorpay webhook. Neither group is included in the 73 historical frontend operations.
+
+| Method and endpoint | Auth / scope | Request path and query | Request body | Frontend client and consumers | Verification | Environment blocker |
 |---|---|---|---|---|---|---|
-| `/health` | GET | Public | `healthApi.health` | No | LIVE_PUBLIC_GET_200 | — |
-| `/health/live` | GET | Public | `healthApi.live` | No | LIVE_PUBLIC_GET_200 | — |
-| `/health/ready` | GET | Public | `healthApi.ready` | No | LIVE_PUBLIC_GET_200 | — |
-| `/api/v1/categories` | GET | Public | `catalogApi.categories` | Wired, unverified | LIVE_PUBLIC_GET_200 | — |
-| `/api/v1/categories/:categoryId` | GET | Public | `catalogApi.category` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/roles/public` | GET | Public | `catalogApi.roles` | Wired, unverified | LIVE_PUBLIC_GET_200 | — |
-| `/api/v1/auth/register` | POST | Public or refresh credential | `authApi.register` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/auth/login` | POST | Public or refresh credential | `authApi.login` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/auth/refresh` | POST | Public or refresh credential | `refreshOnce` | No | NOT_VERIFIED | — |
-| `/api/v1/auth/reauthenticate` | POST | Authenticated | `authApi.reauthenticate` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/auth/switch-role` | POST | Authenticated | `authApi.switchRole` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/auth/logout` | POST | Authenticated | `authApi.logout` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/me` | GET | Authenticated | `authApi.me` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/auth/mfa/enrollment/start` | POST | Staff challenge or authorized staff | `authApi.enrollmentStart` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/auth/mfa/enrollment/confirm` | POST | Staff challenge or authorized staff | `authApi.enrollmentConfirm` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/auth/mfa/challenge/verify` | POST | Staff challenge or authorized staff | `authApi.challengeVerify` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/auth/mfa/recovery-requests` | POST | Staff challenge or authorized staff | `authApi.recoveryRequest` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/auth/mfa/recovery-requests/:requestId/approve` | POST | Staff challenge or authorized staff | `authApi.recoveryApprove` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/auth/mfa/status` | GET | Staff challenge or authorized staff | `authApi.mfaStatus` | Wired, unverified | NOT_VERIFIED | Staff enrollment not tested |
-| `/api/v1/auth/mfa/factor/replace` | POST | Staff challenge or authorized staff | `authApi.factorReplace` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/sessions` | GET | Authenticated | `sessionsApi.list` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/sessions/current` | GET | Authenticated | `sessionsApi.current` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/sessions/:sessionId` | GET | Authenticated | `sessionsApi.detail` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/sessions/:sessionId` | DELETE | Authenticated | `sessionsApi.revoke` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/sessions/revoke-others` | POST | Authenticated | `sessionsApi.revokeOthers` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/sessions/revoke-all` | POST | Authenticated | `sessionsApi.revokeAll` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/roles/me` | GET | Authenticated | `rolesApi.mine` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/roles/active` | GET | Authenticated | `rolesApi.active` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/individuals/me` | POST | INDIVIDUAL | `individualApi.create` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/individuals/me` | GET | INDIVIDUAL | `individualApi.get` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/individuals/me` | PATCH | INDIVIDUAL | `individualApi.update` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/individuals/me/dashboard` | GET | INDIVIDUAL | `individualApi.dashboard` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me` | POST | INFLUENCER | `influencerApi.create` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me` | GET | INFLUENCER | `influencerApi.get` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me` | PATCH | INFLUENCER | `influencerApi.update` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/categories` | GET | INFLUENCER | `influencerApi.categories` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/categories` | PUT | INFLUENCER | `influencerApi.setCategories` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/languages` | GET | INFLUENCER | `influencerApi.languages` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/languages` | PUT | INFLUENCER | `influencerApi.setLanguages` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/pricing` | GET | INFLUENCER | `influencerApi.pricing` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/pricing` | PUT | INFLUENCER | `influencerApi.setPricing` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/availability` | GET | INFLUENCER | `influencerApi.availability` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/availability` | PUT | INFLUENCER | `influencerApi.setAvailability` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/dashboard` | GET | INFLUENCER | `influencerApi.dashboard` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/portfolio` | GET | INFLUENCER | `influencerApi.portfolio` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/portfolio` | POST | INFLUENCER | `influencerApi.addPortfolio` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/influencers/me/portfolio/:itemId` | PATCH | INFLUENCER | `influencerApi.editPortfolio` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/influencers/me/portfolio/:itemId` | DELETE | INFLUENCER | `influencerApi.deletePortfolio` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/influencers/:id` | GET | Public | `influencerApi.publicProfile` | Wired, unverified | LIVE_PRIVATE_DENIED_404 | — |
-| `/api/v1/influencers/:id/portfolio` | GET | Public | `influencerApi.publicPortfolio` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/organizations` | POST | Authorized organization member | `organizationApi.create` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/organizations` | GET | Authorized organization member | `organizationApi.list` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/organizations/:id` | GET | Authorized organization member | `organizationApi.get` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/organizations/:id` | PATCH | Authorized organization member | `organizationApi.update` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/organizations/:id/members` | GET | Authorized organization member | `organizationApi.members` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/organizations/invitations/accept` | POST | Authorized organization member | `organizationApi.acceptInvitation` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/organizations/:id/invitations` | POST | Authorized organization member | `organizationApi.invite` | Wired, unverified | NOT_VERIFIED | Local delivery unavailable |
-| `/api/v1/organizations/:id/invitations/:invitationId` | DELETE | Authorized organization member | `organizationApi.revokeInvitation` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/organizations/:id/ownership-transfers` | POST | Authorized organization member | `organizationApi.transfer` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/organizations/:id/ownership-transfers/:transferId/accept` | POST | Authorized organization member | `organizationApi.acceptTransfer` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/notifications` | GET | Authenticated | `notificationsApi.list` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/notifications/unread-count` | GET | Authenticated | `notificationsApi.unreadCount` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/notifications/:id` | GET | Authenticated | `notificationsApi.get` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/notifications/:id/read` | POST | Authenticated | `notificationsApi.read` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/notifications/read-all` | POST | Authenticated | `notificationsApi.readAll` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/notifications/preferences` | GET | Authenticated | `notificationsApi.preferences` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/notifications/preferences` | PATCH | Authenticated | `notificationsApi.setPreference` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/onboarding` | GET | Authenticated | `onboardingApi.get` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/onboarding/progress` | GET | Authenticated | `onboardingApi.progress` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/onboarding/:role` | GET | Authenticated | `onboardingApi.role` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/onboarding/steps` | POST | Authenticated | `onboardingApi.completeStep` | Wired, unverified | NOT_VERIFIED | — |
-| `/api/v1/privacy/preferences` | GET | Authenticated | `privacyApi.preferences` | Wired, unverified | LIVE_AUTH_2XX | — |
-| `/api/v1/privacy/consents` | GET | Authenticated | `privacyApi.consents` | Wired, unverified | LIVE_AUTH_2XX | — |
+| GET `/health` | Public / Public | Public | None | `healthApi.health` · `src/pages/staff/super-admin/SystemHealthPage.tsx` | HISTORICAL_PUBLIC_200 · Controlled: tests/e2e/super-admin.spec.ts (system health page) | — |
+| GET `/health/live` | Public / Public | Public | None | `healthApi.live` · `src/pages/staff/super-admin/SystemHealthPage.tsx` | HISTORICAL_PUBLIC_200 · Controlled: tests/e2e/super-admin.spec.ts (system health page) | — |
+| GET `/health/ready` | Public / Public | Public | None | `healthApi.ready` · `src/pages/staff/admin/DashboardPage.tsx`<br>`src/pages/staff/super-admin/DashboardPage.tsx`<br>`src/pages/staff/super-admin/SystemHealthPage.tsx`<br>`src/pages/staff/team-manager/DashboardPage.tsx`<br>`src/pages/staff/team-member/DashboardPage.tsx` | HISTORICAL_PUBLIC_200 · Controlled: tests/e2e/super-admin.spec.ts and staff dashboard fixtures | — |
+| GET `/api/v1/categories` | Public / Public | Public | Optional `page` (integer ≥ 1), `pageSize` (1–100); defaults 1 and 50 | `catalogApi.categories` · `src/pages/dashboard/ProfilePage.tsx`<br>`src/pages/public/CategoriesPage.tsx`<br>`src/pages/staff/super-admin/AdminCategoriesPage.tsx` | HISTORICAL_PUBLIC_200 · Controlled: tests/e2e/public.spec.ts and tests/e2e/super-admin.spec.ts | — |
+| GET `/api/v1/categories/:categoryId` | Public / Public | Public | `categoryId`: UUID | `catalogApi.category` · `src/pages/public/CategoryPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| GET `/api/v1/roles/public` | Public / Public | Public | None | `catalogApi.roles` · `src/pages/auth/RegisterPage.tsx` | HISTORICAL_PUBLIC_200 · Controlled: tests/e2e/public.spec.ts and tests/integration/auth.test.tsx | — |
+| POST `/api/v1/auth/register` | Public / Public or refresh credential | None | `{"email":"user@example.com","password":"at-least-12-characters","displayName":"User Name","roles":["INDIVIDUAL"]}` | `authApi.register` · `src/pages/auth/RegisterPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | — |
+| POST `/api/v1/auth/login` | Public / Public or refresh credential | None | `{"email":"user@example.com","password":"your-password"}` | `authApi.login` · `src/pages/auth/LoginPage.tsx` | HISTORICAL_AUTH_2XX · Controlled: tests/e2e/api-origin.spec.ts and tests/integration/auth.test.tsx | — |
+| POST `/api/v1/auth/refresh` | Refresh credential / Public or refresh credential | None | `{"refreshToken":"<opaque-refresh-token>"}` | `refreshOnce` · `src/api/client.ts (401 recovery)` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | — |
+| POST `/api/v1/auth/reauthenticate` | Bearer / Authenticated | None | `{"password":"your-password"}`; staff also supplies `"code":"123456"` or a recovery code | `authApi.reauthenticate` · `src/pages/dashboard/OrganizationsPage.tsx`<br>`src/pages/dashboard/SettingsPage.tsx`<br>`src/features/workspace/workspace.ts` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| POST `/api/v1/auth/switch-role` | Bearer / Authenticated | None | `{"role":"INFLUENCER"}`; optional `"organizationId":"<uuid>"` or `null` | `authApi.switchRole` · `src/features/auth/useAuth.ts` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | — |
+| POST `/api/v1/auth/logout` | Bearer / Authenticated | None | None | `authApi.logout` · `src/features/auth/useAuth.ts` | HISTORICAL_AUTH_2XX · Controlled: tests/integration/auth.test.tsx | — |
+| GET `/api/v1/me` | Bearer / Authenticated | None | None | `authApi.me` · `src/features/auth/useAuth.ts` | HISTORICAL_AUTH_2XX · Controlled: tests/e2e/api-origin.spec.ts and tests/integration/auth.test.tsx | — |
+| POST `/api/v1/auth/mfa/enrollment/start` | Staff enrollment challenge / Staff challenge or authorized staff | None | `{"challengeToken":"<challenge-token>"}` | `authApi.enrollmentStart` · `src/pages/auth/LoginPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | Local encryption setup reported later. Current staff/provider acceptance unverified. |
+| POST `/api/v1/auth/mfa/enrollment/confirm` | Staff enrollment challenge / Staff challenge or authorized staff | None | `{"challengeToken":"<challenge-token>","code":"123456"}` | `authApi.enrollmentConfirm` · `src/pages/auth/LoginPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | Local encryption setup reported later. Current staff/provider acceptance unverified. |
+| POST `/api/v1/auth/mfa/challenge/verify` | Staff MFA challenge / Staff challenge or authorized staff | None | `{"challengeToken":"<challenge-token>","code":"123456"}`; code may instead be a 32-character lowercase hexadecimal recovery code | `authApi.challengeVerify` · `src/pages/auth/LoginPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | Local encryption setup reported later. Current staff/provider acceptance unverified. |
+| POST `/api/v1/auth/mfa/recovery-requests` | Staff primary-auth challenge / Staff challenge or authorized staff | None | `{"challengeToken":"<challenge-token>"}` | `authApi.recoveryRequest` · `src/pages/auth/LoginPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | Local encryption setup reported later. Current staff/provider acceptance unverified. |
+| POST `/api/v1/auth/mfa/recovery-requests/:requestId/approve` | Bearer; eligible Super Admin with recent MFA authentication / Eligible Super Admin with recent MFA authentication | `requestId`: UUID | None | `authApi.recoveryApprove` · `src/pages/dashboard/SettingsPage.tsx`<br>`src/features/workspace/workspace.ts` | NO_HISTORICAL_HTTP_EVIDENCE | Local encryption setup reported later. Current staff/provider acceptance unverified. |
+| GET `/api/v1/auth/mfa/status` | Bearer / Staff challenge or authorized staff | None | None | `authApi.mfaStatus` · `src/pages/dashboard/SettingsPage.tsx`<br>`src/pages/staff/admin/DashboardPage.tsx`<br>`src/pages/staff/super-admin/DashboardPage.tsx`<br>`src/pages/staff/team-manager/DashboardPage.tsx`<br>`src/pages/staff/team-member/DashboardPage.tsx`<br>`src/features/workspace/workspace.ts` | NO_HISTORICAL_HTTP_EVIDENCE | Local encryption setup reported later. Current staff/provider acceptance unverified. |
+| POST `/api/v1/auth/mfa/factor/replace` | Bearer; MFA-verified staff / MFA-verified staff and password plus authenticator or recovery code | None | `{"password":"your-password","code":"123456"}`; code may instead be a recovery code | `authApi.factorReplace` · `src/pages/dashboard/SettingsPage.tsx`<br>`src/features/workspace/workspace.ts` | NO_HISTORICAL_HTTP_EVIDENCE | Local encryption setup reported later. Current staff/provider acceptance unverified. |
+| GET `/api/v1/sessions` | Bearer / Authenticated | Bearer | None | `sessionsApi.list` · `src/pages/dashboard/SettingsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | — |
+| GET `/api/v1/sessions/current` | Bearer / Authenticated | Bearer | None | `sessionsApi.current` · `src/pages/dashboard/SettingsPage.tsx`<br>`src/pages/staff/admin/DashboardPage.tsx`<br>`src/pages/staff/super-admin/DashboardPage.tsx`<br>`src/pages/staff/team-manager/DashboardPage.tsx`<br>`src/pages/staff/team-member/DashboardPage.tsx` | HISTORICAL_AUTH_2XX · Controlled: tests/integration/auth.test.tsx | — |
+| GET `/api/v1/sessions/:sessionId` | Bearer / Authenticated | Bearer | `sessionId`: UUID | `sessionsApi.detail` · `src/pages/dashboard/SettingsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | — |
+| DELETE `/api/v1/sessions/:sessionId` | Bearer / Authenticated | Bearer | `sessionId`: UUID | `sessionsApi.revoke` · `src/pages/dashboard/SettingsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | — |
+| POST `/api/v1/sessions/revoke-others` | Bearer / Authenticated | Bearer | None | `sessionsApi.revokeOthers` · `src/pages/dashboard/SettingsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| POST `/api/v1/sessions/revoke-all` | Bearer / Authenticated | Bearer | None | `sessionsApi.revokeAll` · `src/pages/dashboard/SettingsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| GET `/api/v1/roles/me` | Bearer / Authenticated | Bearer | None | `rolesApi.mine` · `src/pages/dashboard/SettingsPage.tsx`<br>`src/pages/staff/admin/DashboardPage.tsx`<br>`src/pages/staff/admin/MyPermissionsPage.tsx`<br>`src/pages/staff/super-admin/DashboardPage.tsx`<br>`src/pages/staff/super-admin/RolesPage.tsx`<br>`src/pages/staff/team-manager/DashboardPage.tsx`<br>`src/pages/staff/team-manager/MyPermissionsPage.tsx`<br>`src/pages/staff/team-member/DashboardPage.tsx`<br>`src/pages/staff/team-member/MyPermissionsPage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/roles/active` | Bearer / Authenticated | Bearer | None | `rolesApi.active` · `src/pages/dashboard/SettingsPage.tsx`<br>`src/pages/staff/admin/DashboardPage.tsx`<br>`src/pages/staff/admin/MyPermissionsPage.tsx`<br>`src/pages/staff/super-admin/DashboardPage.tsx`<br>`src/pages/staff/super-admin/RolesPage.tsx`<br>`src/pages/staff/team-manager/DashboardPage.tsx`<br>`src/pages/staff/team-manager/MyPermissionsPage.tsx`<br>`src/pages/staff/team-member/DashboardPage.tsx`<br>`src/pages/staff/team-member/MyPermissionsPage.tsx` | HISTORICAL_AUTH_2XX | — |
+| POST `/api/v1/individuals/me` | Bearer / INDIVIDUAL | None | `{}` or `{"biography":"Short biography"}`; `biography` may be `null` | `individualApi.create` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/individuals/me` | Bearer / INDIVIDUAL | None | None | `individualApi.get` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX · Controlled: tests/e2e/api-origin.spec.ts | — |
+| PATCH `/api/v1/individuals/me` | Bearer / INDIVIDUAL | None | `{"biography":"Updated biography"}`; value may be `null` | `individualApi.update` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX · Controlled: tests/e2e/api-origin.spec.ts | — |
+| GET `/api/v1/individuals/me/dashboard` | Bearer / INDIVIDUAL | None | None | `individualApi.dashboard` · `src/pages/dashboard/OverviewPage.tsx` | HISTORICAL_AUTH_2XX · Controlled: tests/e2e/api-origin.spec.ts | — |
+| POST `/api/v1/influencers/me` | Bearer / INFLUENCER | None | `{"creatorName":"Creator Name"}`; optional `"bio":"Text"` or `null` | `influencerApi.create` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/influencers/me` | Bearer / INFLUENCER | None | None | `influencerApi.get` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| PATCH `/api/v1/influencers/me` | Bearer / INFLUENCER | None | Any nonempty subset of `{"bio":"Text","headline":"Headline","availableForWork":true,"profileVisibility":"PUBLIC"}`; `bio` and `headline` may be `null`; visibility is `PUBLIC` or `PRIVATE` | `influencerApi.update` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/influencers/me/categories` | Bearer / INFLUENCER | None | None | `influencerApi.categories` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| PUT `/api/v1/influencers/me/categories` | Bearer / INFLUENCER | None | `{"categoryIds":["<category-uuid>"]}`; up to 20 unique UUIDs | `influencerApi.setCategories` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/influencers/me/languages` | Bearer / INFLUENCER | None | None | `influencerApi.languages` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| PUT `/api/v1/influencers/me/languages` | Bearer / INFLUENCER | None | `{"languageCodes":["en","hi"]}`; up to 20 unique language codes | `influencerApi.setLanguages` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/influencers/me/pricing` | Bearer / INFLUENCER | None | None | `influencerApi.pricing` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| PUT `/api/v1/influencers/me/pricing` | Bearer / INFLUENCER | None | `{"title":"Video post","priceMinor":"10000","currency":"INR"}`; optional `"description":"Text"` or `null` | `influencerApi.setPricing` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/influencers/me/availability` | Bearer / INFLUENCER | None | None | `influencerApi.availability` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| PUT `/api/v1/influencers/me/availability` | Bearer / INFLUENCER | None | `{"startAt":"2027-01-10T09:00:00+05:30","endAt":"2027-01-10T10:00:00+05:30","available":true}` | `influencerApi.setAvailability` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/influencers/me/dashboard` | Bearer / INFLUENCER | None | None | `influencerApi.dashboard` · `src/pages/dashboard/OverviewPage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/influencers/me/portfolio` | Bearer / INFLUENCER | None | None | `influencerApi.portfolio` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| POST `/api/v1/influencers/me/portfolio` | Bearer / INFLUENCER | None | `{"title":"Campaign video","contentUrl":"https://example.com/video","public":false}`; optional `description`; supply `contentUrl` or an existing clean `fileKey` | `influencerApi.addPortfolio` · `src/pages/dashboard/ProfilePage.tsx` | HISTORICAL_AUTH_2XX | — |
+| PATCH `/api/v1/influencers/me/portfolio/:itemId` | Bearer / INFLUENCER | `itemId`: UUID | Any nonempty subset of `{"title":"New title","description":"Text","public":true}` | `influencerApi.editPortfolio` · `src/pages/dashboard/ProfilePage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| DELETE `/api/v1/influencers/me/portfolio/:itemId` | Bearer / INFLUENCER | `itemId`: UUID | None | `influencerApi.deletePortfolio` · `src/pages/dashboard/ProfilePage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| GET `/api/v1/influencers/:id` | Public / Public | `id`: UUID | None | `influencerApi.publicProfile` · `src/pages/public/PublicInfluencerPage.tsx` | HISTORICAL_PRIVATE_DENIAL_404 | — |
+| GET `/api/v1/influencers/:id/portfolio` | Public / Public | `id`: UUID | None | `influencerApi.publicPortfolio` · `src/pages/public/PublicInfluencerPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| POST `/api/v1/organizations` | Bearer / Authorized organization creator with supported organization type | None | `{"name":"Example Brand","slug":"example-brand","type":"BRAND"}`; use `BRAND` or `COMPANY` for the current repository | `organizationApi.create` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| GET `/api/v1/organizations` | Bearer / Current account visibility and organization scope | None | None | `organizationApi.list` · `src/pages/dashboard/OrganizationsPage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/organizations/:id` | Bearer / Authorized organization member | `id`: UUID | None | `organizationApi.get` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| PATCH `/api/v1/organizations/:id` | Bearer / Authorized organization member | `id`: UUID | `{"name":"New name"}` | `organizationApi.update` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| GET `/api/v1/organizations/:id/members` | Bearer / Authorized organization member | `id`: UUID | None | `organizationApi.members` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| POST `/api/v1/organizations/invitations/accept` | Bearer / Authenticated invitation recipient with valid token | None | `{"token":"<invitation-token>"}` | `organizationApi.acceptInvitation` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | — |
+| POST `/api/v1/organizations/:id/invitations` | Bearer / Authorized member of selected organization; EDITOR or VIEWER invitation | `id`: UUID | `{"email":"recipient@example.com","role":"EDITOR"}`; role `EDITOR` or `VIEWER` | `organizationApi.invite` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | Delivery unavailable in documented local environment |
+| DELETE `/api/v1/organizations/:id/invitations/:invitationId` | Bearer / Authorized organization member | `id`, `invitationId`: UUIDs | None | `organizationApi.revokeInvitation` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/integration/auth.test.tsx | — |
+| POST `/api/v1/organizations/:id/ownership-transfers` | Bearer / Authorized organization scope with recent authentication | `id`: UUID | `{"recipientId":"<user-uuid>"}` | `organizationApi.transfer` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| POST `/api/v1/organizations/:id/ownership-transfers/:transferId/accept` | Bearer / Eligible authenticated recipient with issued transfer ID | `id`, `transferId`: UUIDs | None | `organizationApi.acceptTransfer` · `src/pages/dashboard/OrganizationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| GET `/api/v1/notifications` | Bearer / Authenticated | Optional `page` (integer ≥ 1), `size` (1–50); defaults 1 and 20 | None | `notificationsApi.list` · `src/pages/dashboard/NotificationsPage.tsx` | HISTORICAL_AUTH_2XX · Controlled: tests/e2e/api-origin.spec.ts | — |
+| GET `/api/v1/notifications/unread-count` | Bearer / Authenticated | None | None | `notificationsApi.unreadCount` · `src/pages/dashboard/NotificationsPage.tsx`<br>`src/pages/dashboard/OverviewPage.tsx`<br>`src/features/staff-shared/StaffWorkspaceLayout.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/e2e/api-origin.spec.ts and tests/e2e/super-admin.spec.ts | — |
+| GET `/api/v1/notifications/:id` | Bearer / Authenticated | `id`: UUID | None | `notificationsApi.get` · `src/pages/dashboard/NotificationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| POST `/api/v1/notifications/:id/read` | Bearer / Authenticated | `id`: UUID | None | `notificationsApi.read` · `src/pages/dashboard/NotificationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| POST `/api/v1/notifications/read-all` | Bearer / Authenticated | None | None | `notificationsApi.readAll` · `src/pages/dashboard/NotificationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/e2e/super-admin.spec.ts | — |
+| GET `/api/v1/notifications/preferences` | Bearer / Authenticated | None | None | `notificationsApi.preferences` · `src/pages/dashboard/NotificationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/e2e/api-origin.spec.ts | — |
+| PATCH `/api/v1/notifications/preferences` | Bearer / Authenticated | None | `{"category":"TRANSACTIONAL","channel":"IN_APP","enabled":true}` | `notificationsApi.setPreference` · `src/pages/dashboard/NotificationsPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| GET `/api/v1/onboarding` | Bearer / Authenticated | None | None | `onboardingApi.get` · No application consumer | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/onboarding/progress` | Bearer / Authenticated | None | None | `onboardingApi.progress` · `src/pages/dashboard/OverviewPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE · Controlled: tests/e2e/api-origin.spec.ts | — |
+| GET `/api/v1/onboarding/:role` | Bearer / Authenticated | `role`: assigned public role code | None | `onboardingApi.role` · `src/pages/dashboard/OnboardingPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| POST `/api/v1/onboarding/steps` | Bearer / Assigned public role and verified persisted step requirements | None | `{"role":"INFLUENCER","step":"PROFILE_CREATED"}` | `onboardingApi.completeStep` · `src/pages/dashboard/OnboardingPage.tsx` | NO_HISTORICAL_HTTP_EVIDENCE | — |
+| GET `/api/v1/privacy/preferences` | Bearer / Authenticated | None | None | `privacyApi.preferences` · `src/pages/dashboard/SettingsPage.tsx` | HISTORICAL_AUTH_2XX | — |
+| GET `/api/v1/privacy/consents` | Bearer / Authenticated | None | None | `privacyApi.consents` · `src/pages/dashboard/SettingsPage.tsx` | HISTORICAL_AUTH_2XX | — |

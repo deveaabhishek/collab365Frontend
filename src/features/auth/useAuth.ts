@@ -1,9 +1,10 @@
 import { useDispatch, useSelector } from 'react-redux'
+import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { authApi, type CurrentUser, type Credentials } from '../../api/endpoints'
-import { tokens } from '../../api/token-manager'
+import { enrollmentHandoff, tokens, type PendingEnrollment } from '../../api/token-manager'
 import { queryClient } from '../../app/query-client'
-import { rolePath } from '../../constants/roles'
+import { isUserRole, rolePath } from '../../constants/roles'
 import { clearUser, setUser } from '../../store/auth'
 import type { RootState } from '../../store'
 
@@ -12,39 +13,51 @@ export function useAuth() {
   const dispatch = useDispatch()
   const navigate = useNavigate()
 
-  async function establish(credentials: Credentials) {
+  async function establish(credentials: Partial<Credentials>) {
     if (!credentials.accessToken) throw new Error('Authentication was not completed')
-    tokens.set(credentials)
+    queryClient.cancelQueries()
+    queryClient.clear()
+    dispatch(clearUser())
+    tokens.set({ accessToken: credentials.accessToken, refreshToken: credentials.refreshToken })
+    const generation = tokens.generation()
     try {
       const current = await authApi.me()
-      if (!current?.activeRole || !rolePath[current.activeRole]) throw new Error('Unknown active role')
-      dispatch(setUser(current))
-      navigate(rolePath[current.activeRole], { replace: true })
+      if (generation !== tokens.generation()) throw new Error('The session changed. Sign in again.')
+      if (!isUserRole(current?.activeRole)) throw new Error('Unknown active role')
+      // Commit the verified role and its route together so the outgoing guard
+      // cannot interpret the new role as an attempt to enter the old workspace.
+      flushSync(() => {
+        dispatch(setUser(current))
+        navigate(rolePath[current.activeRole], { replace: true })
+      })
       return current
     } catch (error) {
-      tokens.clear()
+      if (generation === tokens.generation()) tokens.clear()
       throw error
     }
   }
 
-  function clear(state?: object) {
+  function clear(enrollment?: PendingEnrollment) {
     queryClient.cancelQueries()
     queryClient.clear()
     tokens.clear()
+    if (enrollment?.next === 'MFA_ENROLLMENT_REQUIRED' && enrollment.challengeToken) enrollmentHandoff.set(enrollment)
     dispatch(clearUser())
-    navigate('/login', { replace: true, state })
+    navigate('/login', { replace: true })
   }
 
   async function logout() {
-    try { await authApi.logout() } finally { clear() }
+    const generation = tokens.generation()
+    try { await authApi.logout() } finally {
+      if (generation === tokens.generation()) clear()
+    }
   }
 
   async function switchRole(role: CurrentUser['activeRole']) {
+    const generation = tokens.generation()
     const credentials = await authApi.switchRole(role)
-    queryClient.cancelQueries()
-    queryClient.clear()
-    dispatch(clearUser())
-    await establish(credentials)
+    if (generation !== tokens.generation()) return
+    await establish({ ...credentials, refreshToken: credentials.refreshToken ?? tokens.getRefresh() ?? undefined })
   }
 
   return { user, establish, clear, logout, switchRole }

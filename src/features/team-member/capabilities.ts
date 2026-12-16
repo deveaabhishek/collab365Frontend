@@ -10,7 +10,7 @@ const taskColumns = ['Task ID', 'Title', 'Priority', 'Status', 'Due date', 'Repo
 const submissionColumns = ['Submission ID', 'Task', 'Status', 'Submitted', 'Feedback']
 const teamColumns = ['Team ID', 'Name', 'Reporting manager', 'Status']
 const workColumns = ['ID', 'Title', 'Status', 'Updated']
-function module(slug: string, title: string, group: string, description: string, columns: readonly string[] = workColumns, actions: readonly string[] = ['View details']): TeamMemberModule { return { slug, title, group, description, columns, actions } }
+function module<Slug extends string>(slug: Slug, title: string, group: string, description: string, columns: readonly string[] = workColumns, actions: readonly string[] = ['View details']): TeamMemberModule & { slug: Slug } { return { slug, title, group, description, columns, actions } }
 
 export const teamMemberNavigation = [
   { group: 'My tasks', items: [
@@ -58,8 +58,9 @@ export const teamMemberNavigation = [
   ] },
 ] as const
 
-export const teamMemberModules: TeamMemberModule[] = teamMemberNavigation.flatMap(group => group.items)
-const sensitivePendingModules = new Set(['verification-tasks', 'moderation-tasks'])
+type RegisteredTeamMemberModule = (typeof teamMemberNavigation)[number]['items'][number]
+export const teamMemberModules = teamMemberNavigation.flatMap<RegisteredTeamMemberModule>(group => group.items)
+const sensitivePendingModules = new Set<RegisteredTeamMemberModule['slug']>(['verification-tasks', 'moderation-tasks'])
 export const visibleTeamMemberNavigation = teamMemberNavigation.map(group => ({
   group: group.group,
   items: group.items.filter(item => !sensitivePendingModules.has(item.slug)),

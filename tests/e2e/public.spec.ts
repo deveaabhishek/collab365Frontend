@@ -19,18 +19,33 @@ test('public homepage and authentication navigation work without a preview gate'
 })
 
 test('audience cards use supported roles and registration', async ({ page }) => {
+  await page.route('**/api/v1/roles/public', route => route.fulfill({
+    headers: { 'access-control-allow-origin': '*' },
+    json: { data: { items: [{ code: 'INFLUENCER' }, { code: 'INDIVIDUAL' }, { code: 'SUPER_ADMIN' }] } },
+  }))
   await page.goto('/')
   await page.getByRole('link', { name: /^Creators Find people/ }).click()
   await expect(page).toHaveURL(/\/register\?role=INFLUENCER$/)
   await expect(page.getByRole('checkbox', { name: 'INFLUENCER', exact: true })).toBeChecked()
+  await expect(page.getByRole('checkbox', { name: 'SUPER ADMIN', exact: true })).toHaveCount(0)
   await page.goto('/')
   await page.getByRole('link', { name: /^Companies & Individuals Find collaborators/ }).click()
   await expect(page).toHaveURL(/\/register$/)
 })
 
-test('public categories load from the local backend', async ({ page }) => {
+test('public categories distinguish an API outage from an empty catalogue', async ({ page }) => {
+  let available = false
+  await page.route('**/api/v1/categories?*', route => route.fulfill({
+    status: available ? 200 : 503,
+    headers: { 'access-control-allow-origin': '*' },
+    json: available ? { data: { items: [], total: 0 } } : { error: 'SERVICE_UNAVAILABLE' },
+  }))
   await page.goto('/categories')
   await expect(page.getByRole('heading', { name: 'Explore categories' })).toBeVisible()
+  await expect(page.getByRole('alert')).toHaveText('Categories could not be loaded.')
+  await expect(page.getByText('No categories are available yet.')).toHaveCount(0)
+  available = true
+  await page.getByRole('button', { name: 'Try again' }).click()
   await expect(page.getByText('No categories are available yet.')).toBeVisible()
 })
 

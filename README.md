@@ -13,6 +13,10 @@ npm run dev
 
 Open `http://localhost:5173`. The backend must allow this origin through CORS. For a deployed site, use an externally reachable HTTPS API origin at build time.
 
+### Working while the API is offline
+
+Open [the local staff preview](http://localhost:5173/preview) or select **Open staff workspace preview** on the development sign-in page. Choose Team Member, Admin, or Super Admin. Sample edits stay in memory until you reload or leave that workspace. Use the regular sign-in page for live staff access when the API is available.
+
 ## Checks
 
 ```sh
@@ -20,15 +24,16 @@ npm run typecheck
 npm run lint
 npm test
 npm run test:e2e
-npm run build
+npm run build -- --mode development
+npm run audit:readiness
 npm run audit
 ```
 
-Run `npx playwright install chromium` once before the browser test. The production output is `dist/`.
+Run `npx playwright install chromium` once before the browser test, or set `PLAYWRIGHT_CHANNEL=chrome` to use an installed Chrome. The local build above verifies compilation. For a production build, set `VITE_PRODUCTION_API_BASE_URL` and run `npm run build`. For staging, set `VITE_STAGING_API_BASE_URL` and run `npm run build -- --mode staging`. [API connection and cutover guide](docs/API_CONNECTION_GUIDE.md)
 
 ## Scope and status
 
-The central API client has methods for the 73 operations in [the supplied endpoint guide](docs/backend-contracts/frontend-api-endpoints.md). This does **not** mean all 73 workflows are verified. Thirty-five distinct operations have local HTTP evidence, including dedicated public-role login and self-profile checks. Other operations still need role-specific acceptance testing. See [implementation status](docs/IMPLEMENTATION_STATUS.md) and the [API matrix](docs/api/API_INTEGRATION_MATRIX.md).
+The central client maps 73 operations from the [December 2026 endpoint baseline](docs/backend-contracts/frontend-api-endpoints.md). The [endpoint inventory](docs/api/API_INTEGRATION_MATRIX.md) distinguishes historical HTTP evidence, current frontend consumers, and controlled tests. See the [production readiness report](docs/audit/PRODUCTION_API_READINESS.md) for current verification and blockers.
 
 With explicit permission to use an approved local test-account vault, set `IM365_TEST_VAULT` to its path and run `npm run test:live` while the frontend and backend are running. This exercises individual and influencer login, profile display and logout without printing credentials.
 

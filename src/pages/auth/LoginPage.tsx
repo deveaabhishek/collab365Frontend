@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import QRCode from 'qrcode'
-import { Link, useLocation } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
 import { authApi, type LoginResult } from '../../api/endpoints'
+import { enrollmentHandoff } from '../../api/token-manager'
 import { useAuth } from '../../features/auth/useAuth'
 import { Button, Card, Input, PageTitle } from '../../components/ui'
 import { errorMessage } from '../../lib/data'
@@ -14,32 +15,33 @@ const schema = z.object({ email: z.email().max(320), password: z.string().min(1)
 type Values = z.infer<typeof schema>
 
 export default function LoginPage() {
-  const location = useLocation()
   const { establish } = useAuth()
-  const [challenge, setChallenge] = useState<LoginResult | null>(() => {
-    const candidate = (location.state as { challenge?: LoginResult } | null)?.challenge
-    return candidate?.next === 'MFA_ENROLLMENT_REQUIRED' && typeof candidate.challengeToken === 'string' ? candidate : null
-  })
+  const [challenge, setChallenge] = useState<LoginResult | null>(enrollmentHandoff.read)
   const [provisioningUri, setProvisioningUri] = useState('')
   const [qrImage, setQrImage] = useState('')
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
+  useEffect(() => { enrollmentHandoff.set(null) }, [])
   const {
     register,
     handleSubmit,
     formState: { errors, isSubmitting },
   } = useForm<Values>({ resolver: zodResolver(schema) })
   useEffect(() => {
+    let active = true
     if (provisioningUri)
       QRCode.toDataURL(provisioningUri, { margin: 2, width: 220 })
-        .then(setQrImage)
-        .catch(() => setQrImage(''))
+        .then((image) => { if (active) setQrImage(image) })
+        .catch(() => { if (active) setQrImage('') })
+    return () => { active = false }
   }, [provisioningUri])
 
   async function login(values: Values) {
     try {
       const result = await authApi.login(values)
-      if (result.next && result.challengeToken) {
+      if (result.next) {
+        if ((result.next !== 'MFA_ENROLLMENT_REQUIRED' && result.next !== 'MFA_CHALLENGE_REQUIRED') ||
+            !result.challengeToken) throw new Error('The authentication challenge is incomplete.')
         setChallenge(result)
         return
       }
@@ -70,6 +72,7 @@ export default function LoginPage() {
         challenge.next === 'MFA_ENROLLMENT_REQUIRED'
           ? await authApi.enrollmentConfirm(challenge.challengeToken, code)
           : await authApi.challengeVerify(challenge.challengeToken, code)
+      if (result.next) throw new Error('Authentication was not completed.')
       if (Array.isArray(result.recoveryCodes) && result.recoveryCodes.length) {
         // Show once in this private browser session; never persist or log them.
         setChallenge({ ...result, next: undefined })
@@ -168,7 +171,7 @@ export default function LoginPage() {
                     Start enrollment
                   </Button>
                 )}
-                {qrImage && (
+                {provisioningUri && qrImage && (
                   <img
                     src={qrImage}
                     alt="Authenticator enrollment QR code"
@@ -205,10 +208,12 @@ export default function LoginPage() {
             {challenge.next === 'MFA_CHALLENGE_REQUIRED' && <button type="button" disabled={busy} onClick={requestRecovery} className="block text-sm font-medium text-violet-700">Request MFA recovery</button>}
             <button
               type="button"
+              disabled={busy}
               className="text-sm text-violet-700"
               onClick={() => {
                 setChallenge(null)
                 setCode('')
+                setQrImage('')
                 setProvisioningUri('')
               }}
             >
@@ -223,6 +228,12 @@ export default function LoginPage() {
               Create an account
             </Link>
           </p>
+        )}
+        {import.meta.env.DEV && !challenge && (
+          <div className="mt-5 rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-slate-700">
+            <Link to="/preview" className="font-semibold text-violet-800 underline underline-offset-4">Open staff workspace preview</Link>
+            <p className="mt-1">Preview Team Member, Admin, and Super Admin with sample data.</p>
+          </div>
         )}
       </Card>
     </main>

@@ -3,7 +3,7 @@ import type { PublicRole, UserRole } from '../constants/roles'
 
 export type CurrentUser = { id?: string; email?: string; displayName?: string; activeRole: UserRole; roles?: UserRole[]; activeOrganizationId?: string | null }
 export type Credentials = { accessToken: string; refreshToken?: string }
-export type LoginResult = Credentials & { next?: 'MFA_ENROLLMENT_REQUIRED' | 'MFA_CHALLENGE_REQUIRED'; challengeToken?: string; recoveryCodes?: string[] }
+export type LoginResult = Partial<Credentials> & { next?: 'MFA_ENROLLMENT_REQUIRED' | 'MFA_CHALLENGE_REQUIRED'; challengeToken?: string; recoveryCodes?: string[] }
 export const authApi = {
   login: async (body: { email: string; password: string }) => unwrap<LoginResult>(await publicClient.post(path('/auth/login'), body)),
   register: async (body: { email: string; password: string; displayName: string; roles: PublicRole[] }) => unwrap<unknown>(await publicClient.post(path('/auth/register'), body)),
@@ -103,8 +103,16 @@ export const privacyApi = {
   consents: async () => unwrap<unknown>(await api.get(path('/privacy/consents'))),
 }
 
+async function healthProbe(endpoint: string) {
+  const { data } = await publicClient.get<unknown>(endpoint)
+  if (!data || typeof data !== 'object' || Array.isArray(data) || !('status' in data) || typeof data.status !== 'string') {
+    throw new Error('The service returned an unexpected health response.')
+  }
+  return data
+}
+
 export const healthApi = {
-  health: async () => (await publicClient.get('/health')).data as unknown,
-  live: async () => (await publicClient.get('/health/live')).data as unknown,
-  ready: async () => (await publicClient.get('/health/ready')).data as unknown,
+  health: () => healthProbe('/health'),
+  live: () => healthProbe('/health/live'),
+  ready: () => healthProbe('/health/ready'),
 }

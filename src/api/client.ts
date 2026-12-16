@@ -1,58 +1,120 @@
-import axios, { AxiosError, type InternalAxiosRequestConfig } from 'axios'
-import { env } from '../config/env'
+﻿import axios, { type InternalAxiosRequestConfig } from 'axios'
+import { apiConfig } from '../config/env'
 import { tokens } from './token-manager'
 
 export type ApiError = Error & { status?: number; code?: string; requestId?: string }
-export const publicClient = axios.create({ baseURL: env.apiBaseUrl, timeout: 15000 })
-export const api = axios.create({ baseURL: env.apiBaseUrl, timeout: 15000 })
-publicClient.interceptors.response.use((response) => response, (error: unknown) => Promise.reject(normalizeError(error)))
+const transport = { baseURL: apiConfig.baseUrl, timeout: apiConfig.timeoutMs, withCredentials: apiConfig.withCredentials, allowAbsoluteUrls: false }
+export const publicClient = axios.create(transport)
+export const api = axios.create(transport)
+publicClient.interceptors.response.use(response => response, (error: unknown) => Promise.reject(normalizeError(error)))
 
-api.interceptors.request.use((config) => {
+type AuthenticatedRequest = InternalAxiosRequestConfig & { generation?: number; replayed?: boolean }
+
+api.interceptors.request.use((config: AuthenticatedRequest) => {
   const token = tokens.getAccess()
-  if (token) config.headers.Authorization = `Bearer ${token}`
+  if (config.replayed && config.generation !== tokens.generation()) throw new axios.CanceledError('The session changed.')
+  config.generation = tokens.generation()
+  if (token) config.headers.set('Authorization', `Bearer ${token}`)
+  else config.headers.delete('Authorization')
   return config
 })
 
-let refreshPromise: Promise<void> | null = null
+let refresh: { generation: number; promise: Promise<void> } | undefined
 let onSessionExpired: (() => void) | undefined
 export function setSessionExpiredHandler(handler: () => void) { onSessionExpired = handler }
 
-async function refreshOnce() {
+async function refreshOnce(generation: number) {
   const refreshToken = tokens.getRefresh()
   if (!refreshToken) throw new Error('Session expired')
-  const response = await publicClient.post(`${env.apiVersion}/auth/refresh`, { refreshToken })
-  const data = response.data?.data
-  if (typeof data?.accessToken !== 'string' || typeof data?.refreshToken !== 'string') throw new Error('Invalid refresh response')
-  tokens.set({ accessToken: data.accessToken, refreshToken: data.refreshToken })
+  const response = await publicClient.post(path('/auth/refresh'), { refreshToken })
+  const data = unwrap<{ accessToken?: string; refreshToken?: string }>(response)
+  if (typeof data?.accessToken !== 'string' || !data.accessToken || typeof data.refreshToken !== 'string' || !data.refreshToken) {
+    throw new Error('Invalid refresh response')
+  }
+  if (generation === tokens.generation()) tokens.rotate({ accessToken: data.accessToken, refreshToken: data.refreshToken })
 }
 
-api.interceptors.response.use((response) => response, async (error: AxiosError) => {
-  const original = error.config as (InternalAxiosRequestConfig & { _retried?: boolean }) | undefined
-  if (error.response?.status === 401 && original && !original._retried && tokens.getRefresh()) {
-    original._retried = true
-    try {
-      refreshPromise ??= refreshOnce().finally(() => { refreshPromise = null })
-      await refreshPromise
-      original.headers.Authorization = `Bearer ${tokens.getAccess()}`
-      return api(original)
-    } catch {
+function refreshSession(generation: number) {
+  if (refresh?.generation === generation) return refresh.promise
+  const promise = refreshOnce(generation).finally(() => {
+    if (refresh?.generation === generation) refresh = undefined
+  })
+  refresh = { generation, promise }
+  return promise
+}
+
+const safeMethods = new Set(['get', 'head', 'options'])
+
+api.interceptors.response.use(response => response, async (error: unknown) => {
+  const failure = normalizeError(error)
+  if (!axios.isAxiosError(error)) throw failure
+  const original = error.config as AuthenticatedRequest | undefined
+  const generation = original?.generation
+  const bearer = original?.headers.get('Authorization')
+  if (failure.status !== 401 || !original || !bearer || generation === undefined || generation !== tokens.generation()) {
+    throw failure
+  }
+
+  try {
+    if (original.replayed) throw failure
+    if (bearer === `Bearer ${tokens.getAccess()}`) await refreshSession(generation)
+  } catch {
+    if (generation === tokens.generation()) {
       tokens.clear()
       onSessionExpired?.()
     }
+    throw failure
   }
-  return Promise.reject(normalizeError(error))
+
+  if (generation !== tokens.generation() || original.signal?.aborted) throw new axios.CanceledError('The request was canceled.')
+  if (!safeMethods.has(original.method ?? '')) {
+    throw Object.assign(new Error('Your session was refreshed. Try the action again.'), {
+      status: 401, code: 'SESSION_REFRESHED_RETRY', requestId: failure.requestId,
+    })
+  }
+  original.replayed = true
+  return api(original)
 })
+
+const statusMessages: Record<number, string> = {
+  400: 'Please check your information.',
+  401: 'Your session has expired. Sign in again.',
+  403: 'You do not have permission for this action.',
+  404: 'This item is unavailable.',
+  409: 'This action conflicts with the current state.',
+  422: 'Please check the form fields.',
+  429: 'Too many requests. Try again later.',
+  500: 'The service encountered an error.',
+  502: 'The service is temporarily unavailable.',
+  503: 'The service is temporarily unavailable.',
+}
+const codeMessages = new Map([
+  ['INVALID_CREDENTIALS', 'The email or password is incorrect.'],
+  ['DELIVERY_UNAVAILABLE', 'Invitation delivery is unavailable. Try again later.'],
+])
 
 export function normalizeError(error: unknown): ApiError {
   if (!axios.isAxiosError(error)) return error instanceof Error ? error : new Error('Unexpected error')
-  const body = error.response?.data as { error?: string | { code?: string; message?: string }; requestId?: string; message?: string } | undefined
-  const code = typeof body?.error === 'string' ? body.error : body?.error?.code
+  const body = error.response?.data as { error?: string | { code?: string }; requestId?: string } | undefined
+  const rawCode = typeof body?.error === 'string' ? body.error : body?.error?.code
+  const code = typeof rawCode === 'string' && /^[A-Z][A-Z0-9_]{0,63}$/.test(rawCode) ? rawCode : undefined
   const status = error.response?.status
-  const fallback: Record<number, string> = { 400: 'Please check your information.', 401: 'Your session has expired. Sign in again.', 403: 'You do not have permission for this action.', 404: 'This item is unavailable.', 409: 'This action conflicts with the current state.', 422: 'Please check the form fields.', 429: 'Too many requests. Try again later.', 500: 'The service encountered an error.', 503: 'The service is temporarily unavailable.' }
-  const message = body?.message || (typeof body?.error === 'object' ? body.error.message : undefined) || (status ? fallback[status] : 'Could not connect to the service.') || 'Request failed'
-  const requestId = body?.requestId || error.response?.headers?.['x-request-id']
+  const rawRequestId = body?.requestId ?? error.response?.headers?.['x-request-id']
+  const requestId = typeof rawRequestId === 'string' && /^[\w.-]{1,128}$/.test(rawRequestId) ? rawRequestId : undefined
+  const rejectedLogin = status === 401 && error.config?.url === path('/auth/login')
+  const message = (rejectedLogin && 'The email or password is incorrect.') || (code && codeMessages.get(code)) ||
+    (status ? statusMessages[status] || 'The service encountered an error.' :
+      error.code === 'ECONNABORTED' || error.code === 'ETIMEDOUT' ? 'The request timed out. Try again.' :
+        axios.isCancel(error) ? 'The request was canceled.' : 'Could not connect to the service.')
   return Object.assign(new Error(message), { status, code, requestId })
 }
 
-export const path = (suffix: string) => `${env.apiVersion}${suffix.startsWith('/') ? suffix : `/${suffix}`}`
-export const unwrap = <T>(response: { data: { data?: T } }): T => response.data.data as T
+export const path = (suffix: string) => `${apiConfig.apiVersion}${suffix.startsWith('/') ? suffix : `/${suffix}`}`
+
+export function unwrap<T>(response: { data: unknown }): T {
+  const body = response.data
+  if (!body || typeof body !== 'object' || !Object.hasOwn(body, 'data')) {
+    throw Object.assign(new Error('The service returned an unexpected response.'), { code: 'INVALID_RESPONSE' })
+  }
+  return (body as { data: T }).data
+}

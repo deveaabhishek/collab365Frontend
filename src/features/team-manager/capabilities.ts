@@ -10,7 +10,7 @@ const teamColumns = ['Team ID', 'Team name', 'Status', 'Reporting administrator'
 const taskColumns = ['Task ID', 'Title', 'Status', 'Priority', 'Due date', 'Assignee']
 const memberColumns = ['Member ID', 'Name', 'Assigned team', 'Responsibilities']
 const workColumns = ['ID', 'Title', 'Status', 'Updated']
-function module(slug: string, title: string, group: string, description: string, columns: readonly string[] = workColumns, actions: readonly string[] = ['View details', 'Filter']): TeamManagerModule { return { slug, title, group, description, columns, actions } }
+function module<Slug extends string>(slug: Slug, title: string, group: string, description: string, columns: readonly string[] = workColumns, actions: readonly string[] = ['View details', 'Filter']): TeamManagerModule & { slug: Slug } { return { slug, title, group, description, columns, actions } }
 
 export const teamManagerNavigation = [
   { group: 'Team management', items: [
@@ -55,5 +55,6 @@ export const teamManagerNavigation = [
   ] },
 ] as const
 
-export const teamManagerModules: TeamManagerModule[] = teamManagerNavigation.flatMap(group => group.items)
+type RegisteredTeamManagerModule = (typeof teamManagerNavigation)[number]['items'][number]
+export const teamManagerModules = teamManagerNavigation.flatMap<RegisteredTeamManagerModule>(group => group.items)
 export function getTeamManagerModule(slug: string) { return teamManagerModules.find(item => item.slug === slug) }

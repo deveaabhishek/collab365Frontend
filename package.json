@@ -12,7 +12,9 @@
     "test:e2e": "playwright test",
     "audit": "npm audit",
     "matrix": "node scripts/generate-api-matrix.mjs",
+    "audit:readiness": "node scripts/generate-readiness.mjs",
     "test:live": "node scripts/verify-live-browser.mjs",
+    "test:staging:public": "node scripts/verify-staging-public.mjs",
     "tree": "node scripts/generate-project-tree.mjs",
     "preview": "vite preview"
   },

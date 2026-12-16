@@ -4,27 +4,82 @@
     "endpoint": "/health",
     "role": "Public",
     "clientFunction": "healthApi.health",
-    "uiConnected": false,
-    "testStatus": "LIVE_PUBLIC_GET_200",
-    "backendBlocker": ""
+    "uiConnected": true,
+    "consumers": [
+      "src/pages/staff/super-admin/SystemHealthPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public",
+    "queryAndPath": "Public",
+    "requestBody": "None",
+    "response": "Raw response body; status from documented health contract.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_PUBLIC_200",
+    "controlledTest": "tests/e2e/super-admin.spec.ts (system health page)",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
     "endpoint": "/health/live",
     "role": "Public",
     "clientFunction": "healthApi.live",
-    "uiConnected": false,
-    "testStatus": "LIVE_PUBLIC_GET_200",
-    "backendBlocker": ""
+    "uiConnected": true,
+    "consumers": [
+      "src/pages/staff/super-admin/SystemHealthPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public",
+    "queryAndPath": "Public",
+    "requestBody": "None",
+    "response": "Raw response body; status from documented health contract.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_PUBLIC_200",
+    "controlledTest": "tests/e2e/super-admin.spec.ts (system health page)",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
     "endpoint": "/health/ready",
     "role": "Public",
     "clientFunction": "healthApi.ready",
-    "uiConnected": false,
-    "testStatus": "LIVE_PUBLIC_GET_200",
-    "backendBlocker": ""
+    "uiConnected": true,
+    "consumers": [
+      "src/pages/staff/admin/DashboardPage.tsx",
+      "src/pages/staff/super-admin/DashboardPage.tsx",
+      "src/pages/staff/super-admin/SystemHealthPage.tsx",
+      "src/pages/staff/team-manager/DashboardPage.tsx",
+      "src/pages/staff/team-member/DashboardPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public",
+    "queryAndPath": "Public",
+    "requestBody": "None",
+    "response": "Raw response body; status from documented health contract.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_PUBLIC_200",
+    "controlledTest": "tests/e2e/super-admin.spec.ts and staff dashboard fixtures",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -32,8 +87,27 @@
     "role": "Public",
     "clientFunction": "catalogApi.categories",
     "uiConnected": true,
-    "testStatus": "LIVE_PUBLIC_GET_200",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx",
+      "src/pages/public/CategoriesPage.tsx",
+      "src/pages/staff/super-admin/AdminCategoriesPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public",
+    "queryAndPath": "Public",
+    "requestBody": "Optional `page` (integer ≥ 1), `pageSize` (1–100); defaults 1 and 50",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_PUBLIC_200",
+    "controlledTest": "tests/e2e/public.spec.ts and tests/e2e/super-admin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -41,8 +115,25 @@
     "role": "Public",
     "clientFunction": "catalogApi.category",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/public/CategoryPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public",
+    "queryAndPath": "Public",
+    "requestBody": "`categoryId`: UUID",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -50,8 +141,25 @@
     "role": "Public",
     "clientFunction": "catalogApi.roles",
     "uiConnected": true,
-    "testStatus": "LIVE_PUBLIC_GET_200",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/auth/RegisterPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public",
+    "queryAndPath": "Public",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_PUBLIC_200",
+    "controlledTest": "tests/e2e/public.spec.ts and tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -59,8 +167,25 @@
     "role": "Public or refresh credential",
     "clientFunction": "authApi.register",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/auth/RegisterPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public or refresh credential",
+    "queryAndPath": "None",
+    "requestBody": "`{\"email\":\"user@example.com\",\"password\":\"at-least-12-characters\",\"displayName\":\"User Name\",\"roles\":[\"INDIVIDUAL\"]}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -68,17 +193,51 @@
     "role": "Public or refresh credential",
     "clientFunction": "authApi.login",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/auth/LoginPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public or refresh credential",
+    "queryAndPath": "None",
+    "requestBody": "`{\"email\":\"user@example.com\",\"password\":\"your-password\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": "tests/e2e/api-origin.spec.ts and tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
     "endpoint": "/api/v1/auth/refresh",
     "role": "Public or refresh credential",
     "clientFunction": "refreshOnce",
-    "uiConnected": false,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "uiConnected": true,
+    "consumers": [
+      "src/api/client.ts (401 recovery)"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Refresh credential",
+    "permissions": "Public or refresh credential",
+    "queryAndPath": "None",
+    "requestBody": "`{\"refreshToken\":\"<opaque-refresh-token>\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -86,8 +245,27 @@
     "role": "Authenticated",
     "clientFunction": "authApi.reauthenticate",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx",
+      "src/pages/dashboard/SettingsPage.tsx",
+      "src/features/workspace/workspace.ts"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "`{\"password\":\"your-password\"}`; staff also supplies `\"code\":\"123456\"` or a recovery code",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -95,8 +273,25 @@
     "role": "Authenticated",
     "clientFunction": "authApi.switchRole",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/features/auth/useAuth.ts"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "`{\"role\":\"INFLUENCER\"}`; optional `\"organizationId\":\"<uuid>\"` or `null`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -104,8 +299,25 @@
     "role": "Authenticated",
     "clientFunction": "authApi.logout",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/features/auth/useAuth.ts"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client ignores the response body. See baseline for documented status.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -113,8 +325,25 @@
     "role": "Authenticated",
     "clientFunction": "authApi.me",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/features/auth/useAuth.ts"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": "tests/e2e/api-origin.spec.ts and tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -122,8 +351,25 @@
     "role": "Staff challenge or authorized staff",
     "clientFunction": "authApi.enrollmentStart",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/auth/LoginPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Staff enrollment challenge",
+    "permissions": "Staff challenge or authorized staff",
+    "queryAndPath": "None",
+    "requestBody": "`{\"challengeToken\":\"<challenge-token>\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "Local encryption setup reported later. Current staff/provider acceptance unverified.",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -131,8 +377,25 @@
     "role": "Staff challenge or authorized staff",
     "clientFunction": "authApi.enrollmentConfirm",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/auth/LoginPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Staff enrollment challenge",
+    "permissions": "Staff challenge or authorized staff",
+    "queryAndPath": "None",
+    "requestBody": "`{\"challengeToken\":\"<challenge-token>\",\"code\":\"123456\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "Local encryption setup reported later. Current staff/provider acceptance unverified.",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -140,8 +403,25 @@
     "role": "Staff challenge or authorized staff",
     "clientFunction": "authApi.challengeVerify",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/auth/LoginPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Staff MFA challenge",
+    "permissions": "Staff challenge or authorized staff",
+    "queryAndPath": "None",
+    "requestBody": "`{\"challengeToken\":\"<challenge-token>\",\"code\":\"123456\"}`; code may instead be a 32-character lowercase hexadecimal recovery code",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "Local encryption setup reported later. Current staff/provider acceptance unverified.",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -149,8 +429,25 @@
     "role": "Staff challenge or authorized staff",
     "clientFunction": "authApi.recoveryRequest",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/auth/LoginPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Staff primary-auth challenge",
+    "permissions": "Staff challenge or authorized staff",
+    "queryAndPath": "None",
+    "requestBody": "`{\"challengeToken\":\"<challenge-token>\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "Local encryption setup reported later. Current staff/provider acceptance unverified.",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -158,8 +455,26 @@
     "role": "Staff challenge or authorized staff",
     "clientFunction": "authApi.recoveryApprove",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx",
+      "src/features/workspace/workspace.ts"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer; eligible Super Admin with recent MFA authentication",
+    "permissions": "Eligible Super Admin with recent MFA authentication",
+    "queryAndPath": "`requestId`: UUID",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "Local encryption setup reported later. Current staff/provider acceptance unverified.",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -167,8 +482,30 @@
     "role": "Staff challenge or authorized staff",
     "clientFunction": "authApi.mfaStatus",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": "Staff enrollment not tested"
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx",
+      "src/pages/staff/admin/DashboardPage.tsx",
+      "src/pages/staff/super-admin/DashboardPage.tsx",
+      "src/pages/staff/team-manager/DashboardPage.tsx",
+      "src/pages/staff/team-member/DashboardPage.tsx",
+      "src/features/workspace/workspace.ts"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Staff challenge or authorized staff",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "Local encryption setup reported later. Current staff/provider acceptance unverified.",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -176,8 +513,26 @@
     "role": "Staff challenge or authorized staff",
     "clientFunction": "authApi.factorReplace",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx",
+      "src/features/workspace/workspace.ts"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer; MFA-verified staff",
+    "permissions": "MFA-verified staff and password plus authenticator or recovery code",
+    "queryAndPath": "None",
+    "requestBody": "`{\"password\":\"your-password\",\"code\":\"123456\"}`; code may instead be a recovery code",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "Local encryption setup reported later. Current staff/provider acceptance unverified.",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -185,8 +540,25 @@
     "role": "Authenticated",
     "clientFunction": "sessionsApi.list",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Bearer",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -194,8 +566,29 @@
     "role": "Authenticated",
     "clientFunction": "sessionsApi.current",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx",
+      "src/pages/staff/admin/DashboardPage.tsx",
+      "src/pages/staff/super-admin/DashboardPage.tsx",
+      "src/pages/staff/team-manager/DashboardPage.tsx",
+      "src/pages/staff/team-member/DashboardPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Bearer",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -203,8 +596,25 @@
     "role": "Authenticated",
     "clientFunction": "sessionsApi.detail",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Bearer",
+    "requestBody": "`sessionId`: UUID",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "DELETE",
@@ -212,8 +622,25 @@
     "role": "Authenticated",
     "clientFunction": "sessionsApi.revoke",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Bearer",
+    "requestBody": "`sessionId`: UUID",
+    "response": "Client ignores the response body. See baseline for documented status.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -221,8 +648,25 @@
     "role": "Authenticated",
     "clientFunction": "sessionsApi.revokeOthers",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Bearer",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -230,8 +674,25 @@
     "role": "Authenticated",
     "clientFunction": "sessionsApi.revokeAll",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Bearer",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -239,8 +700,33 @@
     "role": "Authenticated",
     "clientFunction": "rolesApi.mine",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx",
+      "src/pages/staff/admin/DashboardPage.tsx",
+      "src/pages/staff/admin/MyPermissionsPage.tsx",
+      "src/pages/staff/super-admin/DashboardPage.tsx",
+      "src/pages/staff/super-admin/RolesPage.tsx",
+      "src/pages/staff/team-manager/DashboardPage.tsx",
+      "src/pages/staff/team-manager/MyPermissionsPage.tsx",
+      "src/pages/staff/team-member/DashboardPage.tsx",
+      "src/pages/staff/team-member/MyPermissionsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Bearer",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -248,8 +734,33 @@
     "role": "Authenticated",
     "clientFunction": "rolesApi.active",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx",
+      "src/pages/staff/admin/DashboardPage.tsx",
+      "src/pages/staff/admin/MyPermissionsPage.tsx",
+      "src/pages/staff/super-admin/DashboardPage.tsx",
+      "src/pages/staff/super-admin/RolesPage.tsx",
+      "src/pages/staff/team-manager/DashboardPage.tsx",
+      "src/pages/staff/team-manager/MyPermissionsPage.tsx",
+      "src/pages/staff/team-member/DashboardPage.tsx",
+      "src/pages/staff/team-member/MyPermissionsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Bearer",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -257,8 +768,25 @@
     "role": "INDIVIDUAL",
     "clientFunction": "individualApi.create",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INDIVIDUAL",
+    "queryAndPath": "None",
+    "requestBody": "`{}` or `{\"biography\":\"Short biography\"}`; `biography` may be `null`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -266,8 +794,25 @@
     "role": "INDIVIDUAL",
     "clientFunction": "individualApi.get",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INDIVIDUAL",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": "tests/e2e/api-origin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "PATCH",
@@ -275,8 +820,25 @@
     "role": "INDIVIDUAL",
     "clientFunction": "individualApi.update",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INDIVIDUAL",
+    "queryAndPath": "None",
+    "requestBody": "`{\"biography\":\"Updated biography\"}`; value may be `null`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": "tests/e2e/api-origin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -284,8 +846,25 @@
     "role": "INDIVIDUAL",
     "clientFunction": "individualApi.dashboard",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OverviewPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INDIVIDUAL",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": "tests/e2e/api-origin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -293,8 +872,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.create",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "`{\"creatorName\":\"Creator Name\"}`; optional `\"bio\":\"Text\"` or `null`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -302,8 +898,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.get",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "PATCH",
@@ -311,8 +924,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.update",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "Any nonempty subset of `{\"bio\":\"Text\",\"headline\":\"Headline\",\"availableForWork\":true,\"profileVisibility\":\"PUBLIC\"}`; `bio` and `headline` may be `null`; visibility is `PUBLIC` or `PRIVATE`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -320,8 +950,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.categories",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "PUT",
@@ -329,8 +976,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.setCategories",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "`{\"categoryIds\":[\"<category-uuid>\"]}`; up to 20 unique UUIDs",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -338,8 +1002,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.languages",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "PUT",
@@ -347,8 +1028,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.setLanguages",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "`{\"languageCodes\":[\"en\",\"hi\"]}`; up to 20 unique language codes",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -356,8 +1054,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.pricing",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "PUT",
@@ -365,8 +1080,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.setPricing",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "`{\"title\":\"Video post\",\"priceMinor\":\"10000\",\"currency\":\"INR\"}`; optional `\"description\":\"Text\"` or `null`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -374,8 +1106,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.availability",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "PUT",
@@ -383,8 +1132,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.setAvailability",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "`{\"startAt\":\"2027-01-10T09:00:00+05:30\",\"endAt\":\"2027-01-10T10:00:00+05:30\",\"available\":true}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -392,8 +1158,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.dashboard",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OverviewPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -401,8 +1184,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.portfolio",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -410,8 +1210,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.addPortfolio",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "None",
+    "requestBody": "`{\"title\":\"Campaign video\",\"contentUrl\":\"https://example.com/video\",\"public\":false}`; optional `description`; supply `contentUrl` or an existing clean `fileKey`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "PATCH",
@@ -419,8 +1236,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.editPortfolio",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "`itemId`: UUID",
+    "requestBody": "Any nonempty subset of `{\"title\":\"New title\",\"description\":\"Text\",\"public\":true}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "DELETE",
@@ -428,8 +1262,25 @@
     "role": "INFLUENCER",
     "clientFunction": "influencerApi.deletePortfolio",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/ProfilePage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "INFLUENCER",
+    "queryAndPath": "`itemId`: UUID",
+    "requestBody": "None",
+    "response": "Client ignores the response body. See baseline for documented status.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -437,8 +1288,25 @@
     "role": "Public",
     "clientFunction": "influencerApi.publicProfile",
     "uiConnected": true,
-    "testStatus": "LIVE_PRIVATE_DENIED_404",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/public/PublicInfluencerPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_PRIVATE_DENIAL_404",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -446,8 +1314,25 @@
     "role": "Public",
     "clientFunction": "influencerApi.publicPortfolio",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/public/PublicInfluencerPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Public",
+    "permissions": "Public",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -455,8 +1340,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.create",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authorized organization creator with supported organization type",
+    "queryAndPath": "None",
+    "requestBody": "`{\"name\":\"Example Brand\",\"slug\":\"example-brand\",\"type\":\"BRAND\"}`; use `BRAND` or `COMPANY` for the current repository",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -464,8 +1366,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.list",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Current account visibility and organization scope",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -473,8 +1392,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.get",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authorized organization member",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "PATCH",
@@ -482,8 +1418,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.update",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authorized organization member",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "`{\"name\":\"New name\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -491,8 +1444,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.members",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authorized organization member",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -500,8 +1470,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.acceptInvitation",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated invitation recipient with valid token",
+    "queryAndPath": "None",
+    "requestBody": "`{\"token\":\"<invitation-token>\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -509,8 +1496,27 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.invite",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": "Local delivery unavailable"
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authorized member of selected organization; EDITOR or VIEWER invitation",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "`{\"email\":\"recipient@example.com\",\"role\":\"EDITOR\"}`; role `EDITOR` or `VIEWER`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": [
+      "DELIVERY_UNAVAILABLE"
+    ],
+    "backendBlocker": "Delivery unavailable in documented local environment",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "DELETE",
@@ -518,8 +1524,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.revokeInvitation",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authorized organization member",
+    "queryAndPath": "`id`, `invitationId`: UUIDs",
+    "requestBody": "None",
+    "response": "Client ignores the response body. See baseline for documented status.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/integration/auth.test.tsx",
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -527,8 +1550,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.transfer",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authorized organization scope with recent authentication",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "`{\"recipientId\":\"<user-uuid>\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -536,8 +1576,25 @@
     "role": "Authorized organization member",
     "clientFunction": "organizationApi.acceptTransfer",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OrganizationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Eligible authenticated recipient with issued transfer ID",
+    "queryAndPath": "`id`, `transferId`: UUIDs",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -545,8 +1602,25 @@
     "role": "Authenticated",
     "clientFunction": "notificationsApi.list",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/NotificationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "Optional `page` (integer ≥ 1), `size` (1–50); defaults 1 and 20",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": "tests/e2e/api-origin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -554,8 +1628,27 @@
     "role": "Authenticated",
     "clientFunction": "notificationsApi.unreadCount",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/NotificationsPage.tsx",
+      "src/pages/dashboard/OverviewPage.tsx",
+      "src/features/staff-shared/StaffWorkspaceLayout.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/e2e/api-origin.spec.ts and tests/e2e/super-admin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -563,8 +1656,25 @@
     "role": "Authenticated",
     "clientFunction": "notificationsApi.get",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/NotificationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -572,8 +1682,25 @@
     "role": "Authenticated",
     "clientFunction": "notificationsApi.read",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/NotificationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "`id`: UUID",
+    "requestBody": "None",
+    "response": "Client ignores the response body. See baseline for documented status.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -581,8 +1708,25 @@
     "role": "Authenticated",
     "clientFunction": "notificationsApi.readAll",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/NotificationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client ignores the response body. See baseline for documented status.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/e2e/super-admin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -590,8 +1734,25 @@
     "role": "Authenticated",
     "clientFunction": "notificationsApi.preferences",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/NotificationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/e2e/api-origin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "PATCH",
@@ -599,17 +1760,49 @@
     "role": "Authenticated",
     "clientFunction": "notificationsApi.setPreference",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/NotificationsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "`{\"category\":\"TRANSACTIONAL\",\"channel\":\"IN_APP\",\"enabled\":true}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
     "endpoint": "/api/v1/onboarding",
     "role": "Authenticated",
     "clientFunction": "onboardingApi.get",
-    "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "uiConnected": false,
+    "consumers": [],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -617,8 +1810,25 @@
     "role": "Authenticated",
     "clientFunction": "onboardingApi.progress",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OverviewPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": "tests/e2e/api-origin.spec.ts",
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -626,8 +1836,25 @@
     "role": "Authenticated",
     "clientFunction": "onboardingApi.role",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OnboardingPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "`role`: assigned public role code",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "POST",
@@ -635,8 +1862,25 @@
     "role": "Authenticated",
     "clientFunction": "onboardingApi.completeStep",
     "uiConnected": true,
-    "testStatus": "NOT_VERIFIED",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/OnboardingPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Assigned public role and verified persisted step requirements",
+    "queryAndPath": "None",
+    "requestBody": "`{\"role\":\"INFLUENCER\",\"step\":\"PROFILE_CREATED\"}`",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "NO_HISTORICAL_HTTP_EVIDENCE",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -644,8 +1888,25 @@
     "role": "Authenticated",
     "clientFunction": "privacyApi.preferences",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   },
   {
     "method": "GET",
@@ -653,7 +1914,24 @@
     "role": "Authenticated",
     "clientFunction": "privacyApi.consents",
     "uiConnected": true,
-    "testStatus": "LIVE_AUTH_2XX",
-    "backendBlocker": ""
+    "consumers": [
+      "src/pages/dashboard/SettingsPage.tsx"
+    ],
+    "backendMounted": null,
+    "mountedBaseline": true,
+    "backendHandler": null,
+    "backendService": null,
+    "databaseDependencies": null,
+    "authentication": "Bearer",
+    "permissions": "Authenticated",
+    "queryAndPath": "None",
+    "requestBody": "None",
+    "response": "Client expects { data }; see baseline for documented payload details. Exact backend schema unverified.",
+    "validationEvidence": "Baseline path/body and group notes. Current server validators unavailable.",
+    "errorCodes": null,
+    "backendBlocker": "",
+    "testStatus": "HISTORICAL_AUTH_2XX",
+    "controlledTest": null,
+    "endToEndVerified": false
   }
 ]

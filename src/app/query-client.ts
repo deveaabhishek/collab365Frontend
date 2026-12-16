@@ -1,2 +1,13 @@
 import { QueryClient } from '@tanstack/react-query'
-export const queryClient = new QueryClient({ defaultOptions: { queries: { retry: 1, staleTime: 30_000, refetchOnWindowFocus: false }, mutations: { retry: false } } })
+import type { ApiError } from '../api/client'
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      retry: (attempt, error: ApiError) => attempt < 1 && (error.status === undefined || error.status >= 500),
+      staleTime: 30_000,
+      refetchOnWindowFocus: false,
+    },
+    mutations: { retry: false },
+  },
+})

@@ -25,6 +25,9 @@ function IndividualProfile() {
         ? individualApi.create(biography || null)
         : individualApi.update(biography || null))
       await client.invalidateQueries({ queryKey: ['individual-profile'] })
+      await client.invalidateQueries({ queryKey: ['dashboard', 'INDIVIDUAL'] })
+      await client.invalidateQueries({ queryKey: ['onboarding-progress'] })
+      await client.invalidateQueries({ queryKey: ['onboarding-role', 'INDIVIDUAL'] })
       toast.success('Profile saved')
     } catch (error) {
       toast.error(errorMessage(error))
@@ -102,8 +105,8 @@ function InfluencerProfile() {
     enabled: profile.isSuccess,
   })
   const [creatorName, setCreatorName] = useState('')
-  const [bio, setBio] = useState('')
-  const [headline, setHeadline] = useState('')
+  const [bio, setBio] = useState<string | null>(null)
+  const [headline, setHeadline] = useState<string | null>(null)
   const [visibility, setVisibility] = useState<'PUBLIC' | 'PRIVATE' | ''>('')
   const [availableForWork, setAvailableForWork] = useState<boolean | null>(null)
   const [categoryIds, setCategoryIds] = useState<string[] | null>(null)
@@ -120,6 +123,7 @@ function InfluencerProfile() {
   const [editTitle, setEditTitle] = useState('')
   const [editDescription, setEditDescription] = useState('')
   const [editPublic, setEditPublic] = useState(false)
+  const [savingEdit, setSavingEdit] = useState(false)
   const data = record(profile.data)
   const currentCategoryIds = items(selectedCategories.data)
     .map((item) => label(item.id ?? item.categoryId, ''))
@@ -128,9 +132,31 @@ function InfluencerProfile() {
     try {
       await action()
       if (key) await client.invalidateQueries({ queryKey: [key] })
+      if (key === 'influencer-profile' || key === 'influencer-portfolio') {
+        await client.invalidateQueries({ queryKey: ['dashboard', 'INFLUENCER'] })
+        await client.invalidateQueries({ queryKey: ['public-influencer'] })
+        await client.invalidateQueries({ queryKey: ['public-portfolio'] })
+      }
+      if (key === 'influencer-profile') {
+        await client.invalidateQueries({ queryKey: ['onboarding-progress'] })
+        await client.invalidateQueries({ queryKey: ['onboarding-role', 'INFLUENCER'] })
+      }
       toast.success('Saved')
+      return true
     } catch (error) {
       toast.error(errorMessage(error))
+      return false
+    }
+  }
+  async function savePortfolioEdit() {
+    setSavingEdit(true)
+    try {
+      const saved = await run(() => influencerApi.editPortfolio(editId, {
+        title: editTitle.trim(), description: editDescription, public: editPublic,
+      }), 'influencer-portfolio')
+      if (saved) setEditId('')
+    } finally {
+      setSavingEdit(false)
     }
   }
   if (profile.isLoading) return <p>Loading profile…</p>
@@ -176,18 +202,18 @@ function InfluencerProfile() {
           <label className="text-sm font-medium">
             Headline
             <Input
-              value={headline}
+              value={headline ?? label(data.headline, '')}
               onChange={(event) => setHeadline(event.target.value)}
-              placeholder={label(data.headline, 'Your headline')}
+              placeholder="Your headline"
             />
           </label>
           <label className="text-sm font-medium">
             Biography
             <textarea
               maxLength={3000}
-              value={bio}
+              value={bio ?? label(data.bio, '')}
               onChange={(event) => setBio(event.target.value)}
-              placeholder={label(data.bio, 'Tell people about your work')}
+              placeholder="Tell people about your work"
               className="mt-1 min-h-28 w-full rounded-xl border border-slate-300 p-3"
             />
           </label>
@@ -221,8 +247,8 @@ function InfluencerProfile() {
             run(
               () =>
                 influencerApi.update({
-                  ...(headline ? { headline } : {}),
-                  ...(bio ? { bio } : {}),
+                  ...(headline === null ? {} : { headline: headline.trim() || null }),
+                  ...(bio === null ? {} : { bio: bio.trim() || null }),
                   ...(availableForWork === null ? {} : { availableForWork }),
                   ...(visibility ? { profileVisibility: visibility } : {}),
                 }),
@@ -237,11 +263,15 @@ function InfluencerProfile() {
         <h2 className="text-xl font-semibold">Categories</h2>
         <p className="mt-2 text-sm text-slate-600">
           Current:{' '}
-          {items(selectedCategories.data)
+          {selectedCategories.isLoading ? 'Loading selected categories…'
+            : selectedCategories.isError ? 'Selected categories unavailable'
+            : items(selectedCategories.data)
             .map((item) => label(item.name ?? item.title))
             .join(', ') || 'None selected'}
         </p>
-        {categories.isLoading ? (
+        {categories.isError ? (
+          <p role="alert" className="text-sm text-red-600">The category catalogue is unavailable.</p>
+        ) : categories.isLoading ? (
           <p>Loading categories…</p>
         ) : (
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
@@ -268,6 +298,7 @@ function InfluencerProfile() {
         )}
         <Button
           className="mt-4"
+          disabled={!selectedCategories.isSuccess || !categories.isSuccess}
           onClick={() =>
             run(
               () => influencerApi.setCategories(categoryIds ?? currentCategoryIds),
@@ -282,7 +313,8 @@ function InfluencerProfile() {
         <h2 className="text-xl font-semibold">Languages</h2>
         <p className="mt-2 text-sm text-slate-600">
           Current:{' '}
-          {items(languages.data)
+          {languages.isLoading ? 'Loading languages…' : languages.isError ? 'Languages unavailable'
+            : items(languages.data)
             .map((item) => label(item.code ?? item.languageCode))
             .join(', ') || 'None listed'}
         </p>
@@ -317,7 +349,7 @@ function InfluencerProfile() {
       <Card>
         <h2 className="text-xl font-semibold">Pricing</h2>
         <p className="mt-2 text-sm text-slate-600">
-          {items(pricing.data).length
+          {pricing.isLoading ? 'Loading prices…' : pricing.isError ? 'Prices unavailable' : items(pricing.data).length
             ? `${items(pricing.data).length} service price(s) listed`
             : 'No service prices listed'}
         </p>
@@ -357,13 +389,13 @@ function InfluencerProfile() {
             )
           }
         >
-          Add service price
+          Save service price
         </Button>
       </Card>
       <Card>
         <h2 className="text-xl font-semibold">Availability</h2>
         <p className="mt-2 text-sm text-slate-600">
-          {items(availability.data).length
+          {availability.isLoading ? 'Loading availability…' : availability.isError ? 'Availability unavailable' : items(availability.data).length
             ? `${items(availability.data).length} availability slot(s)`
             : 'No availability slots listed'}
         </p>
@@ -387,20 +419,23 @@ function InfluencerProfile() {
         </div>
         <Button
           className="mt-4"
-          disabled={!startAt || !endAt}
+          disabled={!startAt || !endAt || new Date(endAt).getTime() <= new Date(startAt).getTime()}
           onClick={() =>
             run(
-              () =>
-                influencerApi.setAvailability({
-                  startAt: new Date(startAt).toISOString(),
+              () => {
+                const start = new Date(startAt)
+                if (start.getTime() <= Date.now()) throw new Error('Choose a start time in the future.')
+                return influencerApi.setAvailability({
+                  startAt: start.toISOString(),
                   endAt: new Date(endAt).toISOString(),
                   available: true,
-                }),
+                })
+              },
               'influencer-availability',
             )
           }
         >
-          Add available time
+          Save availability
         </Button>
       </Card>
       <Card>
@@ -443,6 +478,9 @@ function InfluencerProfile() {
           Add work
         </Button>
         <div className="mt-5 space-y-2">
+          {portfolio.isLoading && <p className="text-sm text-slate-600">Loading portfolio…</p>}
+          {portfolio.isError && <p role="alert" className="text-sm text-red-600">Portfolio items could not be loaded.</p>}
+          {portfolio.isSuccess && !items(portfolio.data).length && <p className="text-sm text-slate-600">No portfolio items yet.</p>}
           {items(portfolio.data).map((item, index) => (
             <div
               key={label(item.id, String(index))}
@@ -453,7 +491,22 @@ function InfluencerProfile() {
             </div>
           ))}
         </div>
-        {editId && <div className="mt-5 rounded-xl border border-violet-200 bg-violet-50 p-4"><h3 className="font-semibold">Edit portfolio item</h3><div className="mt-3 grid gap-3 sm:grid-cols-2"><Input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} placeholder="Title" /><Input value={editDescription} onChange={(event) => setEditDescription(event.target.value)} placeholder="Description" /></div><label className="mt-3 flex gap-2 text-sm"><input type="checkbox" checked={editPublic} onChange={(event) => setEditPublic(event.target.checked)} /> Show publicly</label><div className="mt-3 flex gap-3"><Button disabled={!editTitle.trim()} onClick={() => { run(() => influencerApi.editPortfolio(editId, { title: editTitle.trim(), description: editDescription, public: editPublic }), 'influencer-portfolio'); setEditId('') }}>Save changes</Button><button type="button" onClick={() => setEditId('')} className="text-sm text-slate-600">Cancel</button></div></div>}
+        {editId && (
+          <fieldset disabled={savingEdit} className="mt-5 rounded-xl border border-violet-200 bg-violet-50 p-4">
+            <legend className="font-semibold">Edit portfolio item</legend>
+            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+              <Input value={editTitle} onChange={(event) => setEditTitle(event.target.value)} placeholder="Title" />
+              <Input value={editDescription} onChange={(event) => setEditDescription(event.target.value)} placeholder="Description" />
+            </div>
+            <label className="mt-3 flex gap-2 text-sm">
+              <input type="checkbox" checked={editPublic} onChange={(event) => setEditPublic(event.target.checked)} /> Show publicly
+            </label>
+            <div className="mt-3 flex gap-3">
+              <Button disabled={!editTitle.trim()} onClick={savePortfolioEdit}>Save changes</Button>
+              <button type="button" onClick={() => setEditId('')} className="text-sm text-slate-600">Cancel</button>
+            </div>
+          </fieldset>
+        )}
       </Card>
     </div>
   )

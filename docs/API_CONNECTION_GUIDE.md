@@ -1,0 +1,44 @@
+# API connection guide
+
+## Configuration and cutover
+
+The single configuration resolver is [src/config/api-config.ts](../src/config/api-config.ts). [vite.config.ts](../vite.config.ts) injects only the selected public configuration into the static application through [src/config/env.ts](../src/config/env.ts). The frontend deployment is a build-time selection. Restart Vite for development changes and rebuild/redeploy static artifacts for staging or production changes. [Vite environment variables and modes](https://vite.dev/guide/env-and-mode)
+
+| Target | Vite command | Required origin setting | Behavior |
+|---|---|---|---|
+| Local | `npm run dev` | `VITE_API_BASE_URL` | Current local configuration uses loopback. Development defaults to `http://127.0.0.1:3000`. |
+| Local build | `npm run build -- --mode development` | `VITE_API_BASE_URL` | Build verification only when the target is loopback. |
+| Staging | `npm run build -- --mode staging` | `VITE_STAGING_API_BASE_URL` | Explicit non-loopback HTTPS origin. |
+| Production | `npm run build` | `VITE_PRODUCTION_API_BASE_URL` | Explicit non-loopback HTTPS origin. Missing or unsafe settings fail the build. |
+
+Set the variable in the deployment environment or its mode-specific ignored file such as `.env.staging.local` or `.env.production.local`. Use just the approved origin, with no path, credentials, query, or fragment. For example, in PowerShell set `$env:VITE_PRODUCTION_API_BASE_URL = 'https://api.example.com'` after replacing the example host with the independently verified production origin. Run `npm.cmd run build`. The same procedure for staging uses `VITE_STAGING_API_BASE_URL` and the staging build command. Each mode reads only its own origin variable, including when `.env.local` exists. Check that the verified destination and deployment revision match the intended environment before a build.
+
+`VITE_API_VERSION` defaults to `/api/v1` and applies to versioned operations. The three health paths are unversioned. Use another prefix only after verifying the same contracts there. `VITE_API_TIMEOUT_MS` defaults to 15000 and accepts an integer from 1 to 120000. HTTP is the only normal transport. There is no exposed request-logging switch and the Axios clients do not opt in to cross-origin cookies. Backend mail, storage, payment, database, and authentication secrets belong in server configuration.
+
+## Client contract
+
+The feature API objects in [src/api/endpoints.ts](../src/api/endpoints.ts) are the request boundary. [src/api/client.ts](../src/api/client.ts) provides Axios instances with one transport configuration for public and authenticated calls. Public calls do not attach an access token. The authenticated client adds the in-memory bearer header. Axios handles query encoding, JSON, timeouts, and abort signals when supplied. Most successful operations require the documented `data` envelope. Health returns its raw body and documented no-content actions ignore it. List/display helpers still accept several legacy envelopes. Exact field, paging, and error-enum normalization requires the current backend schemas.
+
+Login exchanges credentials, handles staff MFA enrollment or challenge when required, calls `/api/v1/me` only after authentication, and routes using the returned active role. Role switching changes credentials, clears the prior cached data, and rechecks `/me`. Staff role and object permissions must be enforced by the backend. The frontend guard only controls workspace rendering. Access, refresh, and MFA handoff tokens live in memory. A reload requires sign-in. An expired request can trigger a single shared refresh for its session generation. A safe read can replay once. A failed mutation returns a retry message after successful refresh so it can be submitted deliberately. Authenticated logout calls the backend and clears client state. Verify server-side revocation on staging.
+
+Transport failures show safe status-based messages rather than raw server messages. Normalized errors can retain bounded status, code, and request identifier. Query retries are limited to one transient failure by default. Forms do not have an automatic mutation retry. The audit found no application `fetch()`, raw XHR, WebSocket, or persistent client token storage. Offline sample data is an explicit Vite development workspace. It is absent from static production builds and never used as a fallback for failed requests.
+
+Portfolio forms submit HTTPS links to the documented portfolio endpoint. They do not upload bytes. The later tracker reports eight nonproduction upload routes. The frontend needs the current signed upload/download and association contract, object-level access, private storage, and verified scanning before wiring them.
+
+## Verify and roll back
+
+1. Obtain the deployed revision, mounted route export or OpenAPI file, approved frontend and API origins, and isolated test accounts. Confirm HTTPS, health readiness, exact cross-origin request/preflight behavior for the frontend origin, and the headers/methods used by the clients. Use the bearer contract. A cookie-based backend needs a separate reviewed adapter and CSRF policy.
+2. Run `npm run typecheck`, `npm run lint`, and `npm test`. Run `npx playwright test api-origin.spec.ts` to prove the origin switch on isolated HTTP servers. Set `PLAYWRIGHT_CHANNEL=chrome` if using installed Chrome. Run `npm run audit:readiness` to refresh the inventory.
+3. Build the staging artifact after setting its origin. In browser Network tools confirm that login and public catalogue use the approved origin, login is followed by the correct MFA flow where required and then `/me`, and staff and marketplace routes match the returned role. Inspect header presence and request/response shapes on the isolated system. Keep secrets out of screenshots and exported HARs. Verify a paginated list, a reversible isolated write, read-after-write, denied access, session rotation and revocation, and a service failure. Use a mail sink and provider sandbox when applicable.
+4. Build production with the independently verified production origin. Inspect `dist/` for known incorrect origin strings and preview code. For example, run `rg -l 'http://127\.0\.0\.1:3000|http://localhost:3000|Offline preview' dist`. Confirm DevTools requests against the deployed approved host. Preserve hashed asset caching and the SPA rewrite for deep links. [Static deployment](deployment/PRODUCTION_BUILD.md)
+5. Keep the previous verified artifact and its origin together. If routing, CORS, authentication, or contract checks fail, restore that artifact and revalidate the CDN entry document. Rollback changes the frontend artifact only. It does not roll back backend data or safely reverse a server mutation.
+
+The [endpoint inventory](api/API_INTEGRATION_MATRIX.md) distinguishes documented operations and current test evidence. The [readiness report](audit/PRODUCTION_API_READINESS.md) covers unavailable APIs and deployment blockers. An origin switch alone cannot activate absent operations or authenticate against a different contract.
+
+## Phase 2 staging preflight
+
+Once the backend owner supplies an approved HTTPS origin, set `VITE_STAGING_API_BASE_URL` using the staging settings above and run `npm run test:staging:public`. This opt-in command uses the same effective staging configuration as the frontend build. It makes credential-free GET requests for the three health checks, public roles and a small catalogue page. It rejects redirects and reports path and check status without printing response bodies. An absent or invalid staging configuration blocks the run before any probe.
+
+Set the optional `IM365_STAGING_FRONTEND_ORIGIN` to the approved frontend HTTPS origin to check the public CORS response and a credential-free Authorization preflight on `GET /me`. A passing preflight is evidence for connectivity and those public shapes only. Compare the current mounted route export with the historical inventory and verify authenticated registration, MFA, rotation, role switching, signing out, and revocation using approved isolated accounts before any staff escalation workflow is enabled.
+
+The default Playwright suite uses a separate test frontend on port 5183 and synthetic public API fixtures for role selection and catalogue failure/recovery. Staging availability is assessed by the explicit preflight. Local browser fixture passes do not replace live backend evidence.

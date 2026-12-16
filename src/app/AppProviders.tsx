@@ -7,5 +7,5 @@ import { store } from '../store'
 import { queryClient } from './query-client'
 
 export function AppProviders({ children }: { children: ReactNode }) {
-  return <Provider store={store}><QueryClientProvider client={queryClient}><BrowserRouter>{children}<Toaster richColors position="top-right" /></BrowserRouter></QueryClientProvider></Provider>
+  return <Provider store={store}><QueryClientProvider client={queryClient}><BrowserRouter useTransitions={false}>{children}<Toaster richColors position="top-right" /></BrowserRouter></QueryClientProvider></Provider>
 }

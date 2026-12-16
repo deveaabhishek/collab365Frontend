@@ -7,7 +7,7 @@ async function mockTeamMemberApi(page: Page, challenge = false) {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
     if (pathname.startsWith('/api/v1/staff/') || pathname.startsWith('/api/v1/tasks') || pathname.startsWith('/api/v1/teams')) managementRequests.push(`${request.method()} ${pathname}`)
-    const headers = { 'access-control-allow-origin': 'http://localhost:5173', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'content-type': 'application/json' }
+    const headers = { 'access-control-allow-origin': request.headers()['origin'] ?? '*', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'content-type': 'application/json' }
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers, body: '' })
     const data = pathname === '/api/v1/auth/login' ? challenge ? { next: 'MFA_CHALLENGE_REQUIRED', challengeToken: 'mock-challenge' } : { accessToken: 'mock-access', refreshToken: 'mock-refresh' }
       : pathname === '/api/v1/me' ? { id: 'mock-member', displayName: 'Example Member', activeRole: 'TEAM_MEMBER', roles: ['TEAM_MEMBER'] }
@@ -34,13 +34,17 @@ test('Team Member workspace shows assigned-work readiness without staff requests
   await signIn(page)
   await expect(page).toHaveURL(/\/staff\/team-member$/)
   await expect(page.getByRole('heading', { name: 'My work' })).toBeVisible()
-  await page.getByRole('link', { name: 'All assigned tasks' }).click()
+  const nav = page.getByRole('navigation', { name: 'Workspace sections' })
+  await nav.getByRole('button', { name: 'Task Management' }).click()
+  await nav.getByRole('link', { name: 'All assigned tasks' }).click()
   await expect(page.getByRole('heading', { name: 'Authorized Team Member API required' })).toBeVisible()
   await page.getByRole('link', { name: 'Task board', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Task board readiness' })).toBeVisible()
-  await page.getByRole('link', { name: 'Submit work', exact: true }).click()
+  await nav.getByRole('button', { name: 'Work Submissions' }).click()
+  await nav.getByRole('link', { name: 'Submit work', exact: true }).click()
   await expect(page.getByRole('button', { name: 'Submit work unavailable' })).toBeDisabled()
-  await page.getByRole('link', { name: 'My permissions' }).click()
+  await nav.getByRole('button', { name: 'Account & Security' }).click()
+  await nav.getByRole('link', { name: 'My permissions' }).click()
   await expect(page.getByText('Work scope unavailable')).toBeVisible()
   expect(requests).toEqual([])
 })
@@ -60,22 +64,32 @@ test('incomplete Team Member MFA challenge remains on login', async ({ page }) =
   await expect(page.getByRole('heading', { name: 'Verify your identity' })).toBeVisible()
 })
 
-test('Team Member dashboard fits supported widths and passes accessibility scan', async ({ page }) => {
+test('Team Member dashboard fits supported widths and passes accessibility scan', async ({ page }, testInfo) => {
   await mockTeamMemberApi(page)
   await signIn(page)
   await expect(page).toHaveURL(/\/staff\/team-member$/)
+  await expect(page.getByRole('heading', { name: 'My work' })).toBeVisible()
   for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), `horizontal overflow at ${width}px`).toBe(false)
     if (width === 390) {
       await page.getByRole('button', { name: 'Open menu' }).click()
-      await expect(page.getByRole('navigation', { name: 'Workspace sections' })).toBeVisible()
+      const drawer = page.getByRole('dialog', { name: 'Team Member navigation' })
+      await drawer.getByRole('button', { name: 'Task Management' }).click()
+      await drawer.getByRole('button', { name: 'Task Status' }).click()
+      await expect(drawer.getByRole('link', { name: 'Overdue tasks' })).toBeVisible()
+      await page.screenshot({ path: testInfo.outputPath('team-member-mobile.png'), animations: 'disabled' })
+      await drawer.getByRole('link', { name: 'Overdue tasks' }).click()
+      await expect(page).toHaveURL(/\/modules\/overdue-tasks$/)
+      await expect(drawer).not.toBeVisible()
+      await expect(page.getByRole('button', { name: 'Open menu' })).toBeFocused()
+      await page.getByRole('button', { name: 'Open menu' }).click()
+      await expect(drawer.getByRole('link', { name: 'Overdue tasks' })).toHaveAttribute('aria-current', 'page')
       await page.keyboard.press('Escape')
-      await expect(page.getByRole('navigation', { name: 'Workspace sections' })).not.toBeVisible()
-      await page.screenshot({ path: 'docs/team-member/team-member-mocked-mobile.png', fullPage: true })
+      await expect(drawer).not.toBeVisible()
     }
-    if (width === 768) await page.screenshot({ path: 'docs/team-member/team-member-mocked-tablet.png', fullPage: true })
-    if (width === 1440) await page.screenshot({ path: 'docs/team-member/team-member-mocked-desktop.png', fullPage: true })
+    if (width === 768) await page.screenshot({ path: testInfo.outputPath('team-member-tablet.png'), animations: 'disabled' })
+    if (width === 1440) await page.screenshot({ path: testInfo.outputPath('team-member-desktop.png'), animations: 'disabled' })
   }
   await page.setViewportSize({ width: 1440, height: 900 })
   const result = await new AxeBuilder({ page }).analyze()

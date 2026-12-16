@@ -7,7 +7,7 @@ async function mockTeamManagerApi(page: Page, challenge = false) {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
     if (pathname.startsWith('/api/v1/admin/') || pathname.startsWith('/api/v1/teams') || pathname.startsWith('/api/v1/tasks')) managementRequests.push(`${request.method()} ${pathname}`)
-    const headers = { 'access-control-allow-origin': 'http://localhost:5173', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'content-type': 'application/json' }
+    const headers = { 'access-control-allow-origin': request.headers()['origin'] ?? '*', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'content-type': 'application/json' }
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers, body: '' })
     const data = pathname === '/api/v1/auth/login' ? challenge ? { next: 'MFA_CHALLENGE_REQUIRED', challengeToken: 'mock-challenge' } : { accessToken: 'mock-access', refreshToken: 'mock-refresh' }
       : pathname === '/api/v1/me' ? { id: 'mock-manager', displayName: 'Example Manager', activeRole: 'TEAM_MANAGER', roles: ['TEAM_MANAGER'] }
@@ -34,11 +34,17 @@ test('Team Manager workspace shows pending teams and tasks without management re
   await signIn(page)
   await expect(page).toHaveURL(/\/staff\/team-manager$/)
   await expect(page.getByRole('heading', { name: 'Team operations' })).toBeVisible()
-  await page.getByRole('link', { name: 'My teams' }).first().click()
+  await expect(page.getByText('Admin workspace', { exact: true })).toBeVisible()
+  const nav = page.getByRole('navigation', { name: 'Workspace sections' })
+  await expect(nav.getByRole('button', { name: 'User Management' })).toHaveCount(0)
+  await nav.getByRole('button', { name: 'Team Operations' }).click()
+  await nav.getByRole('link', { name: 'My teams' }).click()
   await expect(page.getByRole('heading', { name: 'Authorized Team Manager API required' })).toBeVisible()
-  await page.getByRole('link', { name: 'Task board', exact: true }).click()
+  await nav.getByRole('button', { name: 'Task Management' }).click()
+  await nav.getByRole('link', { name: 'Task board', exact: true }).click()
   await expect(page.getByRole('region', { name: 'Task board readiness' })).toBeVisible()
   await expect(page.getByText('Task data unavailable.')).toHaveCount(5)
+  await nav.getByRole('button', { name: 'Overview' }).click()
   await page.getByRole('link', { name: 'My permissions' }).click()
   await expect(page.getByText('Team scope unavailable')).toBeVisible()
   expect(requests).toEqual([])
@@ -59,22 +65,23 @@ test('incomplete Team Manager MFA challenge remains on login', async ({ page }) 
   await expect(page.getByRole('heading', { name: 'Verify your identity' })).toBeVisible()
 })
 
-test('Team Manager dashboard fits supported widths and passes accessibility scan', async ({ page }) => {
+test('Team Manager dashboard fits supported widths and passes accessibility scan', async ({ page }, testInfo) => {
   await mockTeamManagerApi(page)
   await signIn(page)
   await expect(page).toHaveURL(/\/staff\/team-manager$/)
+  await expect(page.getByRole('heading', { name: 'Team operations' })).toBeVisible()
   for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), `horizontal overflow at ${width}px`).toBe(false)
     if (width === 390) {
       await page.getByRole('button', { name: 'Open menu' }).click()
       await expect(page.getByRole('navigation', { name: 'Workspace sections' })).toBeVisible()
+      await page.screenshot({ path: testInfo.outputPath('team-manager-mobile.png'), animations: 'disabled' })
       await page.keyboard.press('Escape')
       await expect(page.getByRole('navigation', { name: 'Workspace sections' })).not.toBeVisible()
-      await page.screenshot({ path: 'docs/team-manager/team-manager-mocked-mobile.png', fullPage: true })
     }
-    if (width === 768) await page.screenshot({ path: 'docs/team-manager/team-manager-mocked-tablet.png', fullPage: true })
-    if (width === 1440) await page.screenshot({ path: 'docs/team-manager/team-manager-mocked-desktop.png', fullPage: true })
+    if (width === 768) await page.screenshot({ path: testInfo.outputPath('team-manager-tablet.png'), animations: 'disabled' })
+    if (width === 1440) await page.screenshot({ path: testInfo.outputPath('team-manager-desktop.png'), animations: 'disabled' })
   }
   await page.setViewportSize({ width: 1440, height: 900 })
   const result = await new AxeBuilder({ page }).analyze()

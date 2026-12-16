@@ -34,7 +34,7 @@ const userActions = ['Search', 'Filter', 'View details', 'Create', 'Edit', 'Susp
 const businessColumns = ['ID', 'Name', 'Status', 'Created']
 const businessActions = ['Search', 'Filter', 'View details', 'Create', 'Edit']
 
-function module(slug: string, title: string, group: string, description: string, priority: AdminModule['priority'], columns = businessColumns, actions = businessActions): AdminModule {
+function module<Slug extends string>(slug: Slug, title: string, group: string, description: string, priority: AdminModule['priority'], columns = businessColumns, actions = businessActions): AdminModule & { slug: Slug } {
   return { slug, title, group, description, priority, columns, actions }
 }
 
@@ -85,5 +85,6 @@ export const adminNavigation = [
   ] },
 ] as const
 
-export const adminModules = adminNavigation.flatMap(group => group.items)
+type RegisteredAdminModule = (typeof adminNavigation)[number]['items'][number]
+export const adminModules = adminNavigation.flatMap<RegisteredAdminModule>(group => group.items)
 export function getAdminModule(slug: string) { return adminModules.find(module => module.slug === slug) }

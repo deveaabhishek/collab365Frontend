@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from 'sonner'
-import { notificationsApi } from '../../api/endpoints'
+import { useWorkspaceApi } from '../../features/workspace/workspace'
 import { Button, Card, PageTitle } from '../../components/ui'
 import { errorMessage, items, label, record } from '../../lib/data'
 
 export default function NotificationsPage() {
+  const { notificationsApi } = useWorkspaceApi()
   const [page, setPage] = useState(1)
   const [selectedNotification, setSelectedNotification] = useState('')
   const [category, setCategory] = useState<'TRANSACTIONAL' | 'MARKETING'>('MARKETING')
@@ -27,6 +28,7 @@ export default function NotificationsPage() {
       await action()
       await client.invalidateQueries({ queryKey: ['notifications'] })
       await client.invalidateQueries({ queryKey: ['unread-count'] })
+      await client.invalidateQueries({ queryKey: ['notification-detail'] })
     } catch (error) {
       toast.error(errorMessage(error))
     }
@@ -39,7 +41,7 @@ export default function NotificationsPage() {
         description={`Unread: ${label(typeof count.data === 'number' ? count.data : (count.data as Record<string, unknown> | undefined)?.count, '—')}`}
       />
       <div className="mb-5 flex gap-3">
-        <Button onClick={() => run(notificationsApi.readAll)}>
+        <Button disabled={query.isLoading || query.isError || record(count.data).count === 0 || count.data === 0} onClick={() => run(notificationsApi.readAll)}>
           Mark all as read
         </Button>
       </div>
@@ -51,7 +53,7 @@ export default function NotificationsPage() {
         <div className="space-y-3">
           {list.map((item, index) => (
             <Card key={label(item.id, String(index))}>
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
                   <h2 className="font-semibold">
                     {label(item.title ?? item.category, 'Notification')}
@@ -61,7 +63,7 @@ export default function NotificationsPage() {
                   </p>
                 </div>
                 {typeof item.id === 'string' && (
-                  <div className="flex shrink-0 gap-3"><button className="text-sm font-semibold text-violet-700" onClick={() => setSelectedNotification(item.id as string)}>Details</button><button className="text-sm font-semibold text-violet-700" onClick={() => run(() => notificationsApi.read(item.id as string))}>Mark read</button></div>
+                  <div className="flex shrink-0 gap-3"><button className="text-sm font-semibold text-violet-700" onClick={() => setSelectedNotification(item.id as string)}>Details</button>{!item.readAt && <button className="text-sm font-semibold text-violet-700" onClick={() => run(() => notificationsApi.read(item.id as string))}>Mark read</button>}</div>
                 )}
               </div>
             </Card>
@@ -75,7 +77,7 @@ export default function NotificationsPage() {
         <Button disabled={page === 1} onClick={() => setPage(page - 1)}>
           Previous
         </Button>
-        <Button disabled={list.length === 0} onClick={() => setPage(page + 1)}>
+        <Button disabled={query.isLoading || query.isError || list.length < 20} onClick={() => setPage(page + 1)}>
           Next
         </Button>
       </div>

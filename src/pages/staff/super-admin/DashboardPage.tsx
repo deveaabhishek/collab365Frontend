@@ -1,15 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useQuery } from '@tanstack/react-query'
 import { Activity, Bell, LockKeyhole, Server, Users } from 'lucide-react'
-import { authApi, healthApi, rolesApi, sessionsApi } from '../../../api/endpoints'
-import { useAuth } from '../../../features/auth/useAuth'
+import { useWorkspace, useWorkspaceApi } from '../../../features/workspace/workspace'
 import { Card } from '../../../components/ui'
 import { record } from '../../../lib/data'
 
-const base = '/staff/super-admin'
 
 export default function SuperAdminDashboardPage() {
-  const { user } = useAuth()
+  const { user, home: base, preview } = useWorkspace()
+  const { authApi, healthApi, rolesApi, sessionsApi } = useWorkspaceApi()
   const ready = useQuery({ queryKey: ['admin-health-ready'], queryFn: healthApi.ready, retry: false })
   const session = useQuery({ queryKey: ['current-session'], queryFn: sessionsApi.current })
   const roles = useQuery({ queryKey: ['assigned-roles'], queryFn: rolesApi.mine })
@@ -21,7 +20,7 @@ export default function SuperAdminDashboardPage() {
     <section aria-labelledby="admin-account-status"><div className="mb-4 flex items-end justify-between gap-3"><div><h2 id="admin-account-status" className="text-xl font-bold">Your secure session</h2><p className="text-sm text-[#695a75]">These values concern your account and the connected API.</p></div><Link to={`${base}/settings`} className="text-sm font-bold text-[#592e9d] hover:underline">Manage account →</Link></div><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       <StatusCard icon={LockKeyhole} label="Active role" value={user?.activeRole === 'SUPER_ADMIN' ? 'SUPER_ADMIN' : 'Unavailable'} detail={active.isError ? 'Role API unavailable' : active.isLoading ? 'Checking role API…' : 'Current account'} />
       <StatusCard icon={Activity} label="Current session" value={session.isLoading ? 'Checking…' : session.isError ? 'Unavailable' : record(session.data).id ? 'Active' : 'Status unknown'} detail="Your account session" />
-      <StatusCard icon={Server} label="API readiness" value={ready.isLoading ? 'Checking…' : ready.isSuccess ? 'Ready' : 'Unavailable'} detail="Live /health/ready result" />
+      <StatusCard icon={Server} label="API readiness" value={ready.isLoading ? 'Checking…' : ready.isSuccess ? (preview ? 'Sample ready' : 'Ready') : 'Unavailable'} detail={preview ? 'Sample readiness result' : 'Live /health/ready result'} />
       <StatusCard icon={LockKeyhole} label="MFA status" value={mfa.isLoading ? 'Checking…' : mfa.isError ? 'Unavailable' : String(record(mfa.data).status || 'Status unknown')} detail="Current staff account" />
     </div></section>
     <section className="grid gap-5 lg:grid-cols-[1.15fr_.85fr]" aria-label="Workspace capabilities"><Card className="!border-[#e0d2eb] !bg-white"><div className="flex items-center gap-3"><Users className="text-[#592e9d]" size={22} /><h2 className="text-xl font-bold">Management modules</h2></div><p className="mt-3 text-sm leading-6 text-[#66576f]">User, staff, business and finance administration require additional mounted backend contracts. Their screens show the required fields and actions, with changes disabled until the backend confirms authorization and scope.</p><div className="mt-5 flex flex-wrap gap-3"><Link to={`${base}/modules/users`} className="rounded-lg bg-[#592e9d] px-4 py-2.5 text-sm font-bold text-white hover:bg-[#44247b]">Open user management</Link><Link to={`${base}/roles`} className="rounded-lg border border-[#cbb8da] px-4 py-2.5 text-sm font-bold text-[#592e9d] hover:bg-[#f5edfb]">View role inventory</Link></div></Card><Card className="!border-[#e0d2eb] !bg-white"><div className="flex items-center gap-3"><Bell className="text-[#592e9d]" size={22} /><h2 className="text-xl font-bold">Account services</h2></div><p className="mt-3 text-sm leading-6 text-[#66576f]">Your notifications, sessions, assigned roles and MFA settings use documented account APIs.</p><p className="mt-4 text-sm">Role API: <strong>{roles.isLoading ? 'Checking…' : roles.isError ? 'Unavailable' : 'Connected'}</strong></p><div className="mt-5 flex flex-wrap gap-3"><Link to={`${base}/notifications`} className="text-sm font-bold text-[#592e9d] hover:underline">My notifications →</Link><Link to={`${base}/health`} className="text-sm font-bold text-[#592e9d] hover:underline">System health →</Link></div></Card></section>

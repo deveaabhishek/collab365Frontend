@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query'
-import { rolesApi } from '../../../api/endpoints'
 import { Card } from '../../../components/ui'
-import { useAuth } from '../../../features/auth/useAuth'
+import { useWorkspace, useWorkspaceApi } from '../../../features/workspace/workspace'
 import { label, record } from '../../../lib/data'
 
 export default function TeamMemberPermissionsPage() {
-  const { user } = useAuth()
+  const { user } = useWorkspace()
+  const { rolesApi } = useWorkspaceApi()
   const assigned = useQuery({ queryKey: ['assigned-roles'], queryFn: rolesApi.mine })
   const active = useQuery({ queryKey: ['active-role'], queryFn: rolesApi.active })
   const actualRole = record(active.data).role ?? record(active.data).activeRole

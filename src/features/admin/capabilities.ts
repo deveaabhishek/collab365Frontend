@@ -34,7 +34,7 @@ const userActions = ['Search', 'Filter', 'View details', 'Edit', 'Suspend', 'Res
 const workColumns = ['ID', 'Name', 'Status', 'Updated']
 const workActions = ['Search', 'Filter', 'View details', 'Update']
 
-function module(slug: string, title: string, group: string, description: string, columns: readonly string[] = workColumns, actions: readonly string[] = workActions): AdminModule {
+function module<Slug extends string>(slug: Slug, title: string, group: string, description: string, columns: readonly string[] = workColumns, actions: readonly string[] = workActions): AdminModule & { slug: Slug } {
   return { slug, title, group, description, columns, actions }
 }
 
@@ -91,7 +91,11 @@ export const adminNavigation = [
   ] },
 ] as const
 
-export const adminModules: AdminModule[] = adminNavigation.flatMap(group => group.items)
-// Financial permissions are not mounted, so these links are not offered in navigation.
-export const visibleAdminNavigation = adminNavigation.filter(group => group.group !== 'Restricted finance')
+type RegisteredAdminModule = (typeof adminNavigation)[number]['items'][number]
+export const adminModules = adminNavigation.flatMap<RegisteredAdminModule>(group => group.items)
+// Finance destinations require an explicit scoped backend contract.
+const restrictedFinanceModules = new Set<RegisteredAdminModule['slug']>(['transactions', 'payment-details', 'refund-requests', 'invoices'])
+export const visibleAdminNavigation = adminNavigation
+  .map(({ group, items }) => ({ group, items: items.filter(item => !restrictedFinanceModules.has(item.slug)) }))
+  .filter(group => group.items.length > 0)
 export function getAdminModule(slug: string) { return adminModules.find(item => item.slug === slug) }
