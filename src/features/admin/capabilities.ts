@@ -40,7 +40,7 @@ function module<Slug extends string>(slug: Slug, title: string, group: string, d
 
 export const adminNavigation = [
   { group: 'User management', items: [
-    module('users', 'All users', 'User management', 'Scoped user listing and actions require an Admin directory and permission contract.', userColumns, userActions),
+    module('users', 'All users', 'User management', 'The Admin directory requires a verified global read grant and user-list contract.', userColumns, userActions),
     module('influencers', 'Influencers', 'User management', 'Influencer administration requires a scoped cross-account API.', userColumns, userActions),
     module('brands', 'Brands', 'User management', 'Brand administration requires a scoped cross-account API.', userColumns, userActions),
     module('companies', 'Companies', 'User management', 'Company administration requires a scoped cross-account API.', userColumns, userActions),

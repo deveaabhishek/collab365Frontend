@@ -1,5 +1,13 @@
 # Collabs Moves 365 production API readiness
 
+## User directory and privileged workflows
+
+Admin and Super Admin mount the same All Users page. It requests the owner-confirmed first page over HTTPS using the established staff session and reports loading, permission denial, endpoint errors, and a response awaiting schema verification. The client does not retain the raw response in the query cache. Team Manager and Team Member keep their assigned-work scope. The production mount, authenticated role grants, and response contract are still classified `CONTRACT_UNVERIFIED`. [EC2 verification](EC2_API_VERIFICATION.md#owner-supplied-user-directory)
+
+The desired policy is global directory reads for `ADMIN` and `SUPER_ADMIN`, delegated routine writes and privileged change requests for `ADMIN`, and final approval and staff management for `SUPER_ADMIN`. Platform public invitations would be available to both roles. Staff invitations would be reserved for Super Admin. The deployed documentation has no verified contracts for these actions. There are no new backend routes, audit events, permissions or database migrations in this frontend change. Hosted-origin CORS, staging access, scoped test accounts, live issuance/delivery, and backend enforcement remain acceptance dependencies. [Implementation backlog](REMAINING_WORK_BACKLOG.md#user-directory-contract-and-permission-acceptance)
+
+Typecheck, lint, production build, 57 unit/integration tests and 46 Chrome tests passed. Fixtures verify the first-page HTTPS request after MFA for both roles, the authenticated Bearer header, cancellation, parameter allowlisting, a 503 retry, and 401/403 handling. Browser fixtures cover staff route boundaries. Live directory authorization, records, and mutations remain pending.
+
 ## Staff workspace and MFA follow-up
 
 The frontend inventory covers 213 public or role-specific paths, of which 74 have API consumers. The deployed API reference lists 82 operations. The frontend links to 80, including the organization invitation operation with SES delivery blocked. The two Verification submission operations require clean private files, so the UI offers history and detail until the upload and scanning workflow is available. [Route inventory](PROJECT_READINESS_MATRIX.md) · [Operation inventory](../api/API_INTEGRATION_MATRIX.md)

@@ -28,11 +28,12 @@ function feature(featureId, featureName, frontendRoute, componentPath, status, o
       fixture: operation.controlledTest, blocker: operation.backendBlocker,
     }
   })
-  const frontendConnected = operations.some(operation => operation.consumer) && !authorizedElsewhere && status !== 'BACKEND_ONLY'
-  const backendMounted = operations.length ? operations.every(operation => operation.documentedMounted) : null
+  const frontendConnected = methods.some(id => api.get(id)?.uiConnected) && !authorizedElsewhere && status !== 'BACKEND_ONLY'
+  const backendMounted = operations.length && operations.every(operation => operation.documentedMounted !== null)
+    ? operations.every(operation => operation.documentedMounted) : null
   const productionStatus = operations.length ? operations.every(operation => operation.productionStatus === 'LIVE_VERIFIED') ? 'LIVE_VERIFIED'
     : operations.every(operation => operation.productionStatus === 'MOUNTED_BLOCKED') ? 'MOUNTED_BLOCKED'
-      : !backendMounted ? 'NOT_MOUNTED'
+      : backendMounted === null ? 'CONTRACT_UNVERIFIED' : !backendMounted ? 'NOT_MOUNTED'
         : frontendConnected ? 'FRONTEND_CONNECTED_UNVERIFIED' : 'MOUNTED_NOT_E2E_VERIFIED'
     : status === 'BLOCKED_BY_CONFIGURATION' ? 'CONFIGURATION_BLOCKED'
       : status === 'BLOCKED_BY_EXTERNAL_SERVICE' ? 'EXTERNAL_DEPENDENCY_BLOCKED'
@@ -44,16 +45,16 @@ function feature(featureId, featureName, frontendRoute, componentPath, status, o
     endpointMethod: operations.length === 1 ? operations[0].method : null,
     endpointPath: operations.length === 1 ? operations[0].path : null,
     endpoints: operations, backendMounted, frontendConnected,
-    sourceDocument: operations.length || productionStatus === 'NOT_MOUNTED' ? 'docs/backend-contracts/public-api-endpoints.md' : null,
-    backendStatus: backendMounted === true ? 'DOCUMENTED_DEPLOYED' : backendMounted === false || productionStatus === 'NOT_MOUNTED' ? 'NO_MATCHING_DEPLOYED_OPERATION' : 'NOT_APPLICABLE',
+    sourceDocument: operations[0]?.sourceDocument ?? (productionStatus === 'NOT_MOUNTED' ? 'docs/backend-contracts/public-api-endpoints.md' : null),
+    backendStatus: backendMounted === true ? 'DOCUMENTED_DEPLOYED' : backendMounted === false || productionStatus === 'NOT_MOUNTED' ? 'NO_MATCHING_DEPLOYED_OPERATION' : productionStatus === 'CONTRACT_UNVERIFIED' ? 'MOUNT_UNVERIFIED' : 'NOT_APPLICABLE',
     status: productionStatus, previousStatus: status, auth, activeRoleRequirement: auth,
     ec2SmokeStatus: [...new Set(operations.map(operation => operation.ec2SmokeStatus))],
     currentLiveVerification: [...new Set(operations.map(operation => operation.currentLiveVerification))],
-    database: operations.length ? 'Backend scoped operations' : 'No API data',
-    authVerified: false, contractTested: status !== 'BACKEND_ONLY' && operations.some(operation => operation.fixture),
+    database: frontendConnected ? 'Backend scoped operations' : 'No API data',
+    authVerified: false, contractTested: status !== 'BACKEND_ONLY' && operations.some(operation => operation.fixture && operation.productionStatus !== 'CONTRACT_UNVERIFIED'),
     endToEndVerified: false, environmentReady: false, productionReady: false,
     tests, blockers: [...new Set([blocker, ...operations.map(operation => operation.blocker)].filter(Boolean))],
-    backendDependencies: productionStatus === 'NOT_MOUNTED' || operations.some(operation => operation.productionStatus === 'MOUNTED_BLOCKED') ? blocker : '',
+    backendDependencies: ['NOT_MOUNTED', 'CONTRACT_UNVERIFIED'].includes(productionStatus) || operations.some(operation => operation.productionStatus === 'MOUNTED_BLOCKED') ? blocker : '',
     nextActions: next ? [next] : [], priority,
   })
 }
@@ -164,6 +165,14 @@ for (const [role, [folder, detailPage, fixed]] of Object.entries(staff)) {
   }
   const source = read(`src/features/${folder}/capabilities.ts`)
   for (const [, slug, title, group, description] of source.matchAll(/module\('([^']+)', '([^']+)', '([^']+)', '([^']+)'/g)) {
+    if (slug === 'users' && (role === 'SUPER_ADMIN' || role === 'ADMIN')) {
+      feature(`${folder}-module-users`, `${role} · ${title}`, `${base}/modules/users`, ui.staff + 'UserDirectoryPage.tsx', 'FRONTEND_ONLY', {
+        auth: role, methods: ['userDirectoryService.getUsers'], blocker: description, priority: 'P0',
+        tests: 'HTTPS transport and MFA fixtures exercise the first-page request, opaque responses, denial and retry. Live authenticated GET pending.',
+        next: 'Verify the deployed response schema, filter values and grants with approved staff sessions before mapping records.',
+      })
+      continue
+    }
     feature(`${folder}-module-${slug}`, `${role} · ${title}`, `${base}/modules/${slug}`, ui.staff + folder + '/' + detailPage + '.tsx', 'FRONTEND_ONLY',
       { auth: role, blocker: description, next: `Define scoped ${group.toLowerCase()} contract and wire authorized actions.`, tests: 'Navigation inventory coverage. Representative browser screens only.', priority: /user|staff|team/i.test(group) ? 'P1' : 'P2' })
   }

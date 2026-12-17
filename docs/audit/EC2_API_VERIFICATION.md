@@ -2,6 +2,16 @@
 
 17 December 2026 · Collabs Moves 365 · AA100X TECH PVT LTD
 
+## Owner-supplied user directory
+
+| HTTPS request | Observed result | Coverage |
+|---|---|---|
+| `GET /health/ready` | `200`, JSON content type | HTTPS API readiness |
+| `OPTIONS /api/v1/admin/users` from `http://localhost:3000`, requesting `GET` and `Authorization` | `204`; exact localhost origin, `GET` and `Authorization` allowed | CORS only. A shared CORS handler can return this response for an unmounted route. |
+| `GET /api/v1/admin/users` | Awaiting authorized test access | Mount status, private response, record count, pagination, search, sort, filters, role grants and recent MFA requirements are unverified. |
+
+The December 17 production inventory does not list this GET. The owner subsequently confirmed a Bearer-authenticated listing of non-deleted accounts with optional `page`, `size`, `role`, `accountType`, and `status` query parameters. The deployed router and response schema were unavailable, and this pass sent no private GET, credentials, or mutation. The plain HTTP endpoint was not used. [Production readiness](PRODUCTION_API_READINESS.md#user-directory-and-privileged-workflows) · [Endpoint inventory](../api/API_INTEGRATION_MATRIX.md)
+
 ## Staff workspace and MFA follow-up
 
 An additional credential-free HTTPS pass returned `200` for `/health/live`, `/health/ready`, `/api/v1/roles/public`, and `/api/v1/categories`. Unauthenticated `GET /api/v1/me` returned `401`. The JSON login preflight returned `204` with the exact `http://localhost:3000` origin and allowed `Content-Type` and `Authorization`. These checks establish connectivity and unauthenticated denial. Authenticated staff access and permission enforcement still require isolated test identities.

@@ -18,6 +18,7 @@ export const staffPaths = {
   health: 'health',
   notifications: 'notifications',
   settings: 'settings',
+  userDirectory: 'modules/users',
   module: 'modules/:slug',
 } as const
 

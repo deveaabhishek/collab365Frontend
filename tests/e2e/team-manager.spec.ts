@@ -50,9 +50,12 @@ test('Team Manager workspace shows pending teams and tasks without management re
 })
 
 test('Team Manager cannot open Admin workspace through client navigation', async ({ page }) => {
-  await mockTeamManagerApi(page)
+  const requests = await mockTeamManagerApi(page)
   await signIn(page)
   await expect(page).toHaveURL(/\/admin$/)
+  await page.evaluate(() => { history.pushState({}, '', '/admin/modules/users'); dispatchEvent(new PopStateEvent('popstate')) })
+  await expect(page.getByRole('heading', { name: 'Module unavailable' })).toBeVisible()
+  expect(requests).toEqual([])
   await page.evaluate(() => { history.pushState({}, '', '/staff/admin'); dispatchEvent(new PopStateEvent('popstate')) })
   await expect(page).toHaveURL(/\/forbidden$/)
 })

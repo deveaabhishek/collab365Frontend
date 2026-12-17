@@ -29,6 +29,10 @@ After staff enrollment, the login screen reads the optional `data.recoveryCodes`
 
 Portfolio forms submit HTTPS links. Customer Support uses the owner-scoped ticket and message routes. Verification uses owner-scoped history and detail. New verification submissions require clean private files. The December 17 production contract excludes uploads and scanning. [Deployed contract](backend-contracts/public-api-endpoints.md)
 
+`GET https://13-210-128-182.sslip.io/api/v1/admin/users` is the designated private All Users endpoint for active Admin and Super Admin roles after staff MFA. Frontend calls use the central HTTPS origin and the existing Bearer session. The observed preflight confirms CORS for `http://localhost:3000`. The private GET still requires verification with both approved roles to confirm response structure, role grants, page limits and field visibility. Verify separately whether the hosted frontend origin is allowed. [Directory verification](audit/EC2_API_VERIFICATION.md#owner-supplied-user-directory)
+
+The shared All Users page requests `page=1&size=20` through `userDirectoryService.getUsers` when a staff session is established and the API origin uses HTTPS. The service accepts the confirmed optional keys `page`, `size`, `role`, `accountType`, and `status`, and forwards the cancellation signal. Until the response contract is verified, the page reports the request result and safe request IDs. It does not display or cache an opaque directory payload. `VITE_ADMIN_USERS_API_URL` is not used. Keep the HTTPS origin in `VITE_API_BASE_URL` and the version prefix in `VITE_API_VERSION`.
+
 ## Verify and roll back
 
 1. Obtain the deployed revision, mounted route export or OpenAPI file, approved frontend and API origins, and isolated test accounts. Confirm HTTPS, health readiness, exact cross-origin request/preflight behavior for the frontend origin, and the headers/methods used by the clients. Use the bearer contract. A cookie-based backend needs a separate reviewed adapter and CSRF policy.

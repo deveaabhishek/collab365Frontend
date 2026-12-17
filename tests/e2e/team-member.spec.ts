@@ -6,7 +6,7 @@ async function mockTeamMemberApi(page: Page, challenge = false) {
   await page.route('http://127.0.0.1:3000/**', async route => {
     const request = route.request()
     const pathname = new URL(request.url()).pathname
-    if (pathname.startsWith('/api/v1/staff/') || pathname.startsWith('/api/v1/tasks') || pathname.startsWith('/api/v1/teams')) managementRequests.push(`${request.method()} ${pathname}`)
+    if (pathname.startsWith('/api/v1/admin/') || pathname.startsWith('/api/v1/staff/') || pathname.startsWith('/api/v1/tasks') || pathname.startsWith('/api/v1/teams')) managementRequests.push(`${request.method()} ${pathname}`)
     const headers = { 'access-control-allow-origin': request.headers()['origin'] ?? '*', 'access-control-allow-headers': 'authorization,content-type', 'access-control-allow-methods': 'GET,POST,PATCH,DELETE,OPTIONS', 'content-type': 'application/json' }
     if (request.method() === 'OPTIONS') return route.fulfill({ status: 204, headers, body: '' })
     const data = pathname === '/api/v1/auth/login' ? challenge ? { next: 'MFA_CHALLENGE_REQUIRED', challengeToken: 'mock-challenge' } : { accessToken: 'mock-access', refreshToken: 'mock-refresh' }
@@ -55,6 +55,21 @@ test('Team Member cannot enter Team Manager workspace through client navigation'
   await expect(page).toHaveURL(/\/team-member$/)
   await page.evaluate(() => { history.pushState({}, '', '/staff/team-manager'); dispatchEvent(new PopStateEvent('popstate')) })
   await expect(page).toHaveURL(/\/forbidden$/)
+})
+
+test('Team Member cannot open either global directory route', async ({ page }) => {
+  const requests = await mockTeamMemberApi(page)
+  await signIn(page)
+  await expect(page).toHaveURL('/team-member')
+  for (const path of ['/admin/modules/users', '/super-admin/modules/users']) {
+    await page.evaluate(path => {
+      history.pushState({}, '', path)
+      dispatchEvent(new PopStateEvent('popstate'))
+    }, path)
+    await expect(page).toHaveURL('/forbidden')
+    await expect(page.getByRole('heading', { name: 'User directory unavailable' })).toHaveCount(0)
+  }
+  expect(requests).toEqual([])
 })
 
 test('incomplete Team Member MFA challenge remains on login', async ({ page }) => {

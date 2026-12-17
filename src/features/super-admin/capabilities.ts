@@ -41,7 +41,7 @@ function module<Slug extends string>(slug: Slug, title: string, group: string, d
 export const adminNavigation = [
   { group: 'Overview', items: [module('platform-activity', 'Platform activity', 'Overview', 'Platform-wide activity needs an authorized reporting API.', 'P1', ['Time', 'Event', 'Actor', 'Resource'], ['Filter', 'Export'])] },
   { group: 'User management', items: [
-    module('users', 'All users', 'User management', 'A centralized directory for the ten documented roles needs an authorized admin users API.', 'P0', userColumns, userActions),
+    module('users', 'All users', 'User management', 'The Super Admin directory requires a verified global read grant and user-list contract.', 'P0', userColumns, userActions),
     module('influencers', 'Influencers', 'User management', 'Cross-account influencer search and management need an admin contract.', 'P0', userColumns, userActions),
     module('brands', 'Brands', 'User management', 'Brand account management needs an admin contract.', 'P0', userColumns, userActions),
     module('companies', 'Companies', 'User management', 'Company account management needs an admin contract.', 'P0', userColumns, userActions),

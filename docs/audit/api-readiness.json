@@ -11,14 +11,15 @@
   },
   "featureCount": 247,
   "routeCount": 213,
-  "connectedRouteCount": 74,
+  "connectedRouteCount": 76,
   "totals": {
     "FIXTURE_VERIFIED_ONLY": 2,
     "IMPLEMENTED_UNVERIFIED": 1,
     "LIVE_VERIFIED": 5,
     "FRONTEND_CONNECTED_UNVERIFIED": 62,
     "NOT_APPLICABLE": 7,
-    "NOT_MOUNTED": 166,
+    "NOT_MOUNTED": 164,
+    "CONTRACT_UNVERIFIED": 2,
     "MOUNTED_BLOCKED": 2,
     "CONFIGURATION_BLOCKED": 1,
     "EXTERNAL_DEPENDENCY_BLOCKED": 1
@@ -7473,36 +7474,56 @@
       "featureId": "super-admin-module-users",
       "featureName": "SUPER_ADMIN · All users",
       "frontendRoute": "/super-admin/modules/users",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/api/endpoints.ts",
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": null,
+          "sourceDocument": "docs/audit/EC2_API_VERIFICATION.md",
+          "productionStatus": "CONTRACT_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_PREFLIGHT_ONLY",
+          "authentication": "Bearer session after staff MFA; deployed enforcement unverified",
+          "permissions": "Global directory read for active ADMIN and SUPER_ADMIN is the product requirement. Deployed role grants and any recent-MFA requirement are unverified.",
+          "fixture": "tests/unit/user-directory-service.test.ts and tests/integration/user-directory.test.tsx (transport, MFA, scope and error states)",
+          "blocker": "Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access."
+        }
+      ],
       "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
+      "frontendConnected": true,
+      "sourceDocument": "docs/audit/EC2_API_VERIFICATION.md",
+      "backendStatus": "MOUNT_UNVERIFIED",
+      "status": "CONTRACT_UNVERIFIED",
       "previousStatus": "FRONTEND_ONLY",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_PREFLIGHT_ONLY"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
       "contractTested": false,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "HTTPS transport and MFA fixtures exercise the first-page request, opaque responses, denial and retry. Live authenticated GET pending.",
       "blockers": [
-        "A centralized directory for the ten documented roles needs an authorized admin users API."
+        "The Super Admin directory requires a verified global read grant and user-list contract.",
+        "Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access."
       ],
-      "backendDependencies": "A centralized directory for the ten documented roles needs an authorized admin users API.",
+      "backendDependencies": "The Super Admin directory requires a verified global read grant and user-list contract.",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify the deployed response schema, filter values and grants with approved staff sessions before mapping records."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-influencers",
@@ -8977,36 +8998,56 @@
       "featureId": "admin-module-users",
       "featureName": "ADMIN · All users",
       "frontendRoute": "/admin/modules/users",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/api/endpoints.ts",
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": null,
+          "sourceDocument": "docs/audit/EC2_API_VERIFICATION.md",
+          "productionStatus": "CONTRACT_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_PREFLIGHT_ONLY",
+          "authentication": "Bearer session after staff MFA; deployed enforcement unverified",
+          "permissions": "Global directory read for active ADMIN and SUPER_ADMIN is the product requirement. Deployed role grants and any recent-MFA requirement are unverified.",
+          "fixture": "tests/unit/user-directory-service.test.ts and tests/integration/user-directory.test.tsx (transport, MFA, scope and error states)",
+          "blocker": "Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access."
+        }
+      ],
       "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
+      "frontendConnected": true,
+      "sourceDocument": "docs/audit/EC2_API_VERIFICATION.md",
+      "backendStatus": "MOUNT_UNVERIFIED",
+      "status": "CONTRACT_UNVERIFIED",
       "previousStatus": "FRONTEND_ONLY",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_PREFLIGHT_ONLY"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
       "contractTested": false,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "HTTPS transport and MFA fixtures exercise the first-page request, opaque responses, denial and retry. Live authenticated GET pending.",
       "blockers": [
-        "Scoped user listing and actions require an Admin directory and permission contract."
+        "The Admin directory requires a verified global read grant and user-list contract.",
+        "Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access."
       ],
-      "backendDependencies": "Scoped user listing and actions require an Admin directory and permission contract.",
+      "backendDependencies": "The Admin directory requires a verified global read grant and user-list contract.",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify the deployed response schema, filter values and grants with approved staff sessions before mapping records."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-influencers",
@@ -13994,7 +14035,7 @@
       "currentLiveVerification": [
         "PENDING"
       ],
-      "database": "Backend scoped operations",
+      "database": "No API data",
       "authVerified": false,
       "contractTested": false,
       "endToEndVerified": false,

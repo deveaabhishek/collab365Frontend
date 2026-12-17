@@ -9,7 +9,7 @@ export const adminSidebar = [
     admin('dashboard'), admin('activity'), admin('permissions'),
   ], 'overview'),
   branch('user-management', 'User Management', [
-    admin('users', 'All assigned users'),
+    admin('users'),
     branch('creators-influencers', 'Creators & Influencers', [admin('influencers'), admin('influencer-managers')]),
     branch('brands-businesses', 'Brands & Businesses', [admin('brands'), admin('companies'), admin('brand-managers')]),
     branch('other-accounts', 'Other Accounts', [admin('individuals'), admin('organizations')]),

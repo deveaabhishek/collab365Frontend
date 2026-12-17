@@ -37,6 +37,7 @@ const SupportPage = lazy(() => import('../pages/dashboard/SupportPage'))
 const SupportDetailPage = lazy(() => import('../pages/dashboard/SupportPage').then(module => ({ default: module.SupportDetailPage })))
 const VerificationPage = lazy(() => import('../pages/dashboard/VerificationPage'))
 const VerificationDetailPage = lazy(() => import('../pages/dashboard/VerificationPage').then(module => ({ default: module.VerificationDetailPage })))
+const UserDirectoryPage = lazy(() => import('../pages/staff/UserDirectoryPage'))
 const SuperAdminDashboardPage = lazy(() => import('../pages/staff/super-admin/DashboardPage'))
 const AdminModulePage = lazy(() => import('../pages/staff/super-admin/AdminModulePage'))
 const SystemHealthPage = lazy(() => import('../pages/staff/super-admin/SystemHealthPage'))
@@ -81,6 +82,7 @@ function workspaceRoutes() {
 const staffPages = {
   SUPER_ADMIN: <>
     <Route index element={<SuperAdminDashboardPage />} />
+    <Route path={staffPaths.userDirectory} element={<UserDirectoryPage />} />
     <Route path={staffPaths.module} element={<AdminModulePage />} />
     <Route path={staffPaths.roles} element={<SuperAdminRolesPage />} />
     <Route path={staffPaths.invitations} element={<InvitationsPage />} />
@@ -89,6 +91,7 @@ const staffPages = {
   </>,
   ADMIN: <>
     <Route index element={<AdminDashboardPage />} />
+    <Route path={staffPaths.userDirectory} element={<UserDirectoryPage />} />
     <Route path={staffPaths.activity} element={<AdminActivityPage />} />
     <Route path={staffPaths.permissions} element={<AdminPermissionsPage />} />
     <Route path={staffPaths.module} element={<AdminWorkspaceModulePage />} />

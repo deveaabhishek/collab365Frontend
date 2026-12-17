@@ -32,6 +32,38 @@ The EC2 inventory lists `/api/v1/super-admin`, `/api/v1/teams`, `/api/v1/support
 
 The sibling checkouts inspected contain frontend or proxy code. The deployed backend router, handlers, models and migration history were unavailable in this workspace. Backend changes and state-changing acceptance require an approved backend checkout, staging origin, and properly scoped test accounts.
 
+## User directory contract and permission acceptance
+
+The product owner supplied `GET /api/v1/admin/users`. The new read policy below supersedes earlier planning assumptions about Admin listing scope. It is a required server policy, with backend authorization still to be verified.
+
+| Requirement | Current evidence and exact next dependency |
+|---|---|
+| Shared directory for `ADMIN` and `SUPER_ADMIN` | HTTPS preflight passed. The request contract confirms listing non-deleted accounts and optional `page`, `size`, `role`, `accountType`, and `status`. Obtain the deployed schema or an authorized redacted response. Verify both roles can read bounded pages and that Team Manager, Team Member and public roles are denied. Confirm filter values, page metadata, aggregates, error codes and any search or sorting contract. |
+| Identity and status mapping | Verify stable user IDs, multiple public memberships and independent staff membership fields. Obtain actual account and staff status enums, pending reason and field visibility by caller. Treat unsupported values as unknown. Keep verification, organization relationships, onboarding and assignment status independent of account lifecycle. Verify password material, tokens and MFA secrets are excluded in server responses. |
+| User details, aggregates and changes | Obtain separate contracts for cross-account details, counts and field-level updates. Verify per-section permissions, eligible account transitions, audit reasons, recent MFA for privileged actions, session revocation, and last-active-Super-Admin protection. Own-profile and organization endpoints keep their documented scopes. |
+| Admin requests and Super Admin approval | Obtain authorized create, own history, review queue, approve and reject contracts. Define typed proposals and actual lifecycle enums. Verify a pending request has no effect, recheck permissions and target version at approval, write apply/audit/status atomically, reject stale or duplicate submissions and notify the requester. Deny Admin approval, including approval of their own request. |
+| Platform public invitations | Confirm a separate identity-bound lifecycle and delivery service for `ADMIN` and `SUPER_ADMIN`, with Individual, Company, Brand and Influencer types. Verify any manager types before exposing them. Test existing-identity reuse, acceptance, expiry, revocation and delivery failure with a mail sink. The historical organization SES delivery blocker has no newer acceptance evidence. |
+| Staff assignments and invitations | Verify only `SUPER_ADMIN` can issue direct invitations or assign, change or revoke staff access. Eligible target roles are Admin, Team Manager and Team Member. Verify pending acceptance, department/team/scope validation, MFA and retention of public memberships. Admin may request privileged action through the approval workflow once available. |
+
+The existing Admin and Super Admin paths mount the same directory page inside authenticated workspaces. It requests the documented first page over HTTPS and displays request status without rendering unverified records. The Team Manager and Team Member workspaces have no route to the shared page. The server still needs to enforce every read and action independently.
+
+### Confirmed product permissions
+
+| Role | Read scope | Write and approval scope to implement on the backend |
+|---|---|---|
+| `SUPER_ADMIN` | All registered public account categories and staff. Authorized profile and account details. | Approved create, edit, suspend and reactivate operations. Staff assignments to `ADMIN`, `TEAM_MANAGER`, or `TEAM_MEMBER`, staff scope and permission changes, staff and public invitations, and approval or rejection of Admin requests. |
+| `ADMIN` | The global directory, including Individuals, with authorized details, search and filters across account types. | Delegated operational updates, public invitations and privileged change requests. Direct staff assignments, staff permission changes and final approvals require Super Admin. |
+| `TEAM_MANAGER` | Assigned team members, influencers, tasks and reviews. | Assignment-scoped operations as documented by the backend. Global directory access and staff grants are unavailable to this role. |
+| `TEAM_MEMBER` | Assigned users, influencer records and tasks. | Approved fields on assigned influencer records. Global directory reads, staff invitations and role grants are unavailable to this role. |
+
+### Backend evidence needed for integration
+
+1. Supply the deployed router revision and directory handler or a current API specification. Confirm the HTTPS mount, bearer middleware, required active role and any recent-MFA requirement. Describe response and error schemas including absent, null and redacted fields.
+2. Use approved Admin and Super Admin sessions against isolated accounts. Record status codes and redacted schema evidence only. Verify that each can see the intended accounts and fields and that Team Manager, Team Member and public roles receive the expected denial, even when they send the same URL directly. Verify the approved frontend origin's CORS.
+3. Confirm whether the endpoint provides pagination, stable ordering, totals, filtering and sorting. Supply parameter names, types, defaults, limits and continuation metadata. Include examples for an empty page, multiple public roles, a staff membership, an unknown status and role-based field omission. Document the actual public role, staff role, account status, staff status and account verification fields and enums separately. Staff sign-in MFA does not determine a listed user's verification status. Keep unverified registered users visible when the authorized directory includes them. Consolidate multiple role assignments by stable user ID.
+4. Provide published method/path and schemas for cross-account detail, dashboard aggregates, account CRUD and status transitions, staff role/scope changes, public and staff invites, approval requests and assigned influencer updates. Supply backend permissions by actor and target, transition and conflict rules, audit and session effects, and provider delivery acceptance evidence. Directory read evidence alone does not establish these capabilities.
+5. Once the response schema is verified, add the adapter to the shared directory query and map approved fields into typed UI records. The current first-page request sends the cancellation signal and caches only a success marker. Add filter options from verified enums and paging controls from verified metadata. Scope cached records to the authenticated session and active role. Add authorization and field-disclosure integration tests before displaying real data.
+
 Estimates are relative planning sizes. S covers a bounded contract, M a workflow or several endpoints, and L a cross-domain integration. The backend column lists dependencies to verify or build. Current server handlers, database migrations, and role/scope policies could not be independently inspected. This inventory does not reserve new API URLs.
 
 | ID | Priority / size | Workflow and affected frontend | Backend and external dependency | Frontend work and acceptance tests |
