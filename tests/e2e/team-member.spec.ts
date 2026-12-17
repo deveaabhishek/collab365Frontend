@@ -25,24 +25,24 @@ async function mockTeamMemberApi(page: Page, challenge = false) {
 async function signIn(page: Page) {
   await page.goto('/login')
   await page.getByLabel('Email').fill('member@example.test')
-  await page.getByLabel('Password').fill('mock-password')
+  await page.getByLabel('Password', { exact: true }).fill('mock-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
 test('Team Member workspace shows assigned-work readiness without staff requests', async ({ page }) => {
   const requests = await mockTeamMemberApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/team-member$/)
+  await expect(page).toHaveURL(/\/team-member$/)
   await expect(page.getByRole('heading', { name: 'My work' })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Workspace sections' })
   await nav.getByRole('button', { name: 'Task Management' }).click()
   await nav.getByRole('link', { name: 'All assigned tasks' }).click()
   await expect(page.getByRole('heading', { name: 'Authorized Team Member API required' })).toBeVisible()
   await page.getByRole('link', { name: 'Task board', exact: true }).click()
-  await expect(page.getByRole('region', { name: 'Task board readiness' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Authorized Team Member API required' })).toBeVisible()
   await nav.getByRole('button', { name: 'Work Submissions' }).click()
   await nav.getByRole('link', { name: 'Submit work', exact: true }).click()
-  await expect(page.getByRole('button', { name: 'Submit work unavailable' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Submit work unavailable' })).toHaveCount(0)
   await nav.getByRole('button', { name: 'Account & Security' }).click()
   await nav.getByRole('link', { name: 'My permissions' }).click()
   await expect(page.getByText('Work scope unavailable')).toBeVisible()
@@ -52,7 +52,7 @@ test('Team Member workspace shows assigned-work readiness without staff requests
 test('Team Member cannot enter Team Manager workspace through client navigation', async ({ page }) => {
   await mockTeamMemberApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/team-member$/)
+  await expect(page).toHaveURL(/\/team-member$/)
   await page.evaluate(() => { history.pushState({}, '', '/staff/team-manager'); dispatchEvent(new PopStateEvent('popstate')) })
   await expect(page).toHaveURL(/\/forbidden$/)
 })
@@ -67,7 +67,7 @@ test('incomplete Team Member MFA challenge remains on login', async ({ page }) =
 test('Team Member dashboard fits supported widths and passes accessibility scan', async ({ page }, testInfo) => {
   await mockTeamMemberApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/team-member$/)
+  await expect(page).toHaveURL(/\/team-member$/)
   await expect(page.getByRole('heading', { name: 'My work' })).toBeVisible()
   for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })

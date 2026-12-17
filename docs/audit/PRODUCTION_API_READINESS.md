@@ -1,5 +1,23 @@
 # Collabs Moves 365 production API readiness
 
+## Staff workspace and MFA follow-up
+
+The frontend inventory covers 213 public or role-specific paths, of which 74 have API consumers. The deployed API reference lists 82 operations. The frontend links to 80, including the organization invitation operation with SES delivery blocked. The two Verification submission operations require clean private files, so the UI offers history and detail until the upload and scanning workflow is available. [Route inventory](PROJECT_READINESS_MATRIX.md) · [Operation inventory](../api/API_INTEGRATION_MATRIX.md)
+
+Staff preview routing, the sample role/workspace provider, and the preview login link were removed. User, team, task, submission and platform invitation pages without mounted services show availability information. Sidebar access and route scope still follow the active backend role. The Super Admin directory, CRUD, suspension, promotion and invitations require new deployed APIs. Admin scoped users and the Team Manager and Team Member assignment, draft and review workflows require server-enforced scope. [Required staff contracts](REMAINING_WORK_BACKLOG.md#staff-contracts-required-before-connecting-the-ui)
+
+The existing enrollment confirmation call can display and download `data.recoveryCodes`. Chrome downloaded the actual Blob as text with synthetic codes and verified that fixture credentials and the provisioning secret were absent from the file. The acknowledgment control gates workspace entry when codes are supplied. Tests cover success without codes, invalid TOTP retry, enrollment routing for all four staff roles, and challenge sign-in. The dated handoff does not specify the response schema or prove production issuance of codes. [EC2 verification](EC2_API_VERIFICATION.md#staff-workspace-and-mfa-follow-up)
+
+Typecheck, lint, the production build, 49 unit/integration tests and 45 Chrome tests passed. Browser role guards and outgoing request behavior were exercised against fixtures. The current check did not include backend tests or real authenticated mutation tests.
+
+The frontend is buildable. Full production acceptance depends on an approved hosted HTTPS origin and its EC2 CORS allowlist, an isolated staging deployment, provisioned staff accounts and the deployed backend source or schema. The project source was checkpointed before editing. Roll back a frontend release by restoring its previous verified static artifact and configuration, then rechecking deep links and CORS. Backend changes, authenticated EC2 checks and nonproduction backend mutations require separate acceptance. [Deployment and rollback](../API_CONNECTION_GUIDE.md#verify-and-roll-back)
+
+Changed frontend code includes `LoginPage.tsx`, `RecoveryCodesStep.tsx`, `src/api/endpoints.ts`, `App.tsx`, `workspace.ts`, `SettingsPage.tsx`, shared staff layout and availability components, and the staff dashboard/module pages. Removed code includes `src/features/preview/`, staff directory and task previews, and the invitation planning catalog. Updated tests cover auth, recovery downloads, preview URLs and role-scoped routes. The endpoint/readiness generators and their Markdown and JSON outputs carry the updated evidence.
+
+## December 17 EC2 integration
+
+The production bundle targets `https://13-210-128-182.sslip.io`. Direct browser public reads and the local CORS origin passed. Customer Support and Verification history now use the documented production contract. Account-level EC2 acceptance, the hosted frontend origin and its CORS allowlist remain pending. The December 11 material below describes historical evidence. [EC2 verification report](EC2_API_VERIFICATION.md) · [Deployed route reference](../backend-contracts/public-api-endpoints.md)
+
 ## Phase 2 integration update
 
 The feature and endpoint counts are unchanged. Current backend source and OpenAPI were still unavailable, no approved staging origin was configured, and the local health probe could not connect. The public staging preflight exited before making requests. The current number of mounted operations and the production compatibility of privileged workflows remain unverified. A pre-change ZIP in `test-results/checkpoints/phase2-prechange-efc2216-20261215T103808Z.zip` contains the frontend working files and a manifest with its base commit and tracked deletions. It was reopened and verified with 268 files and four tracked deletions. Environment files and credential material were excluded.
@@ -71,7 +89,7 @@ Installed stack includes React 19.3.1, React Router 7.18.7, Vite 8.4.2, TypeScri
 | Staff operational routes | All dynamic route IDs and pages are enumerated in the matrix. Most use shared pending renderers. | Directory schemas, review queues, blank task boards, team and report actions are disabled where APIs are missing. Check requested permissions and filter/export behavior after the backend mounts compatible contracts. |
 | Invitations and collaboration programs | Guarded Invitation Center has nine type descriptions and unavailable counts. Company program routes are absent. | Existing-user promotion, invitation acceptance, program intake, creator asset and production services require backend work. |
 
-The source scan found Axios only at the transport layer and no direct business fetch, raw XMLHttpRequest, WebSocket, or persistent browser credential storage in this frontend. Hardcoded loopback fixtures are confined to local config or tests. The live browser helper has a frontend development URL. Health path strings in UI are labels. Static editorial content, role catalogs, statuses and unavailable task stages are presentation. The explicit Vite dev preview, MSW and Playwright use isolated samples. There is no normal-route fallback to fabricated data.
+The source scan found Axios at the transport layer and no direct business fetch, raw XMLHttpRequest, WebSocket, or persistent browser credential storage in this frontend. Loopback fixtures are confined to local configuration or tests. MSW and Playwright supply synthetic API data in automated tests. Staff workspace entry uses the sign-in flow and role guards. Staff modules without a deployed API show an unavailable state.
 
 ## D. Missing features and promotion workflow
 

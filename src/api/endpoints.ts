@@ -3,16 +3,17 @@ import type { PublicRole, UserRole } from '../constants/roles'
 
 export type CurrentUser = { id?: string; email?: string; displayName?: string; activeRole: UserRole; roles?: UserRole[]; activeOrganizationId?: string | null }
 export type Credentials = { accessToken: string; refreshToken?: string }
-export type LoginResult = Partial<Credentials> & { next?: 'MFA_ENROLLMENT_REQUIRED' | 'MFA_CHALLENGE_REQUIRED'; challengeToken?: string; recoveryCodes?: string[] }
+export type LoginResult = Partial<Credentials> & { next?: 'MFA_ENROLLMENT_REQUIRED' | 'MFA_CHALLENGE_REQUIRED'; challengeToken?: string }
+type EnrollmentResult = LoginResult & { recoveryCodes?: unknown }
 export const authApi = {
   login: async (body: { email: string; password: string }) => unwrap<LoginResult>(await publicClient.post(path('/auth/login'), body)),
   register: async (body: { email: string; password: string; displayName: string; roles: PublicRole[] }) => unwrap<unknown>(await publicClient.post(path('/auth/register'), body)),
   me: async () => unwrap<CurrentUser>(await api.get(path('/me'))),
   logout: async () => { await api.post(path('/auth/logout')) },
-  switchRole: async (role: UserRole, organizationId?: string | null) => unwrap<Credentials>(await api.post(path('/auth/switch-role'), { role, ...(organizationId === undefined ? {} : { organizationId }) })),
+  switchRole: async (role: UserRole, organizationId?: string | null) => unwrap<Pick<Credentials, 'accessToken'>>(await api.post(path('/auth/switch-role'), { role, ...(organizationId === undefined ? {} : { organizationId }) })),
   reauthenticate: async (password: string, code?: string) => unwrap<unknown>(await api.post(path('/auth/reauthenticate'), { password, ...(code ? { code } : {}) })),
   enrollmentStart: async (challengeToken: string) => unwrap<{ provisioningUri?: string }>(await publicClient.post(path('/auth/mfa/enrollment/start'), { challengeToken })),
-  enrollmentConfirm: async (challengeToken: string, code: string) => unwrap<LoginResult>(await publicClient.post(path('/auth/mfa/enrollment/confirm'), { challengeToken, code })),
+  enrollmentConfirm: async (challengeToken: string, code: string) => unwrap<EnrollmentResult>(await publicClient.post(path('/auth/mfa/enrollment/confirm'), { challengeToken, code })),
   challengeVerify: async (challengeToken: string, code: string) => unwrap<LoginResult>(await publicClient.post(path('/auth/mfa/challenge/verify'), { challengeToken, code })),
   recoveryRequest: async (challengeToken: string) => unwrap<unknown>(await publicClient.post(path('/auth/mfa/recovery-requests'), { challengeToken })),
   recoveryApprove: async (requestId: string) => unwrap<unknown>(await api.post(path(`/auth/mfa/recovery-requests/${encodeURIComponent(requestId)}/approve`))),
@@ -56,7 +57,7 @@ export const influencerApi = {
   languages: async () => unwrap<unknown>(await api.get(path('/influencers/me/languages'))),
   setLanguages: async (languageCodes: string[]) => unwrap<unknown>(await api.put(path('/influencers/me/languages'), { languageCodes })),
   pricing: async () => unwrap<unknown>(await api.get(path('/influencers/me/pricing'))),
-  setPricing: async (body: { title: string; priceMinor: string; currency: string; description?: string | null }) => unwrap<unknown>(await api.put(path('/influencers/me/pricing'), body)),
+  setPricing: async (body: { title: string; priceMinor: string; currency: 'INR'; description?: string | null }) => unwrap<unknown>(await api.put(path('/influencers/me/pricing'), body)),
   availability: async () => unwrap<unknown>(await api.get(path('/influencers/me/availability'))),
   setAvailability: async (body: { startAt: string; endAt: string; available: boolean }) => unwrap<unknown>(await api.put(path('/influencers/me/availability'), body)),
   dashboard: async () => unwrap<unknown>(await api.get(path('/influencers/me/dashboard'))),
@@ -101,6 +102,21 @@ export const onboardingApi = {
 export const privacyApi = {
   preferences: async () => unwrap<unknown>(await api.get(path('/privacy/preferences'))),
   consents: async () => unwrap<unknown>(await api.get(path('/privacy/consents'))),
+}
+
+export const customerPageSize = 20
+
+export const supportApi = {
+  list: async (page = 1) => unwrap<unknown>(await api.get(path('/support/tickets'), { params: { page, size: customerPageSize } })),
+  create: async (body: { subject: string; description: string }) => unwrap<{ id: string }>(await api.post(path('/support/tickets'), body)),
+  detail: async (id: string) => unwrap<unknown>(await api.get(path(`/support/tickets/${encodeURIComponent(id)}`))),
+  messages: async (id: string, page = 1) => unwrap<unknown>(await api.get(path(`/support/tickets/${encodeURIComponent(id)}/messages`), { params: { page, size: customerPageSize } })),
+  reply: async (id: string, body: string) => unwrap<unknown>(await api.post(path(`/support/tickets/${encodeURIComponent(id)}/messages`), { body })),
+}
+
+export const verificationApi = {
+  list: async (page = 1) => unwrap<unknown>(await api.get(path('/verification'), { params: { page, size: customerPageSize } })),
+  detail: async (id: string) => unwrap<unknown>(await api.get(path(`/verification/${encodeURIComponent(id)}`))),
 }
 
 async function healthProbe(endpoint: string) {

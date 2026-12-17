@@ -11,10 +11,10 @@ export const rolePath: Record<UserRole, string> = {
   INFLUENCER_MANAGER: '/dashboard/influencer-manager',
   BRAND_MANAGER: '/dashboard/brand-manager',
   INDIVIDUAL: '/dashboard/individual',
-  SUPER_ADMIN: '/staff/super-admin',
-  ADMIN: '/staff/admin',
-  TEAM_MANAGER: '/staff/team-manager',
-  TEAM_MEMBER: '/staff/team-member',
+  SUPER_ADMIN: '/super-admin',
+  ADMIN: '/admin',
+  TEAM_MANAGER: '/admin',
+  TEAM_MEMBER: '/team-member',
 }
 
 export function isUserRole(value: unknown): value is UserRole {

@@ -7,7 +7,7 @@ import { Button, Card, PageTitle } from '../../components/ui'
 import { PUBLIC_ROLES } from '../../constants/roles'
 import { useWorkspace } from '../../features/workspace/workspace'
 import { onboardingApi } from '../../api/endpoints'
-import { errorMessage, record } from '../../lib/data'
+import { errorMessage, items, record } from '../../lib/data'
 
 const stepLabels = {
   EMAIL_VERIFIED: 'Verify your email',
@@ -27,6 +27,7 @@ export default function OnboardingPage() {
   const role = PUBLIC_ROLES.find((item) => item === user?.activeRole)
   const client = useQueryClient()
   const [checking, setChecking] = useState<Step | null>(null)
+  const overview = useQuery({ queryKey: ['onboarding-overview'], queryFn: onboardingApi.get })
   const query = useQuery({
     queryKey: ['onboarding-role', role],
     queryFn: () => role ? onboardingApi.role(role) : null,
@@ -36,6 +37,7 @@ export default function OnboardingPage() {
   const required = Array.isArray(progress.required) ? progress.required.filter(isStep) : []
   const remaining = Array.isArray(progress.remaining) ? progress.remaining.filter(isStep) : null
   const ratio = typeof progress.percent === 'number' ? Math.min(100, Math.max(0, progress.percent)) : null
+  const otherRoles = items(overview.data).filter(item => PUBLIC_ROLES.some(code => code === item.role && code !== role))
 
   async function verify(step: Step) {
     if (!role) return
@@ -45,6 +47,7 @@ export default function OnboardingPage() {
       await Promise.all([
         client.invalidateQueries({ queryKey: ['onboarding-role', role] }),
         client.invalidateQueries({ queryKey: ['onboarding-progress'] }),
+        client.invalidateQueries({ queryKey: ['onboarding-overview'] }),
       ])
       toast.success('Step verified')
     } catch (error) {
@@ -95,6 +98,15 @@ export default function OnboardingPage() {
           </>
         )}
       </Card>
+      {otherRoles.length > 0 && <Card className="mt-5 max-w-3xl">
+        <h2 className="text-xl font-semibold">Other assigned roles</h2>
+        <ul className="mt-3 space-y-2 text-sm">
+          {otherRoles.map(item => <li key={String(item.role)}>
+            {String(item.role).replaceAll('_', ' ')}
+            {typeof item.percent === 'number' ? ` · ${Math.min(100, Math.max(0, item.percent))}% complete` : ''}
+          </li>)}
+        </ul>
+      </Card>}
     </>
   )
 }

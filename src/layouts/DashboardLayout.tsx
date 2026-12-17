@@ -6,8 +6,10 @@ import {
   CheckCircle2,
   LayoutDashboard,
   LogOut,
+  LifeBuoy,
   Menu,
   Settings,
+  ShieldCheck,
   UserRound,
   X,
 } from 'lucide-react'
@@ -15,6 +17,7 @@ import { toast } from 'sonner'
 import { hasOrganizations, hasProfile, useWorkspace } from '../features/workspace/workspace'
 import type { UserRole } from '../constants/roles'
 import { errorMessage } from '../lib/data'
+import NotificationMenu from '../features/workspace/NotificationMenu'
 
 const navBase =
   'flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition'
@@ -40,12 +43,15 @@ export default function DashboardLayout() {
       : []),
     { to: `${home}/notifications`, label: 'Notifications', icon: Bell },
     { to: `${home}/onboarding`, label: 'Onboarding', icon: CheckCircle2 },
+    { to: `${home}/support`, label: 'Support', icon: LifeBuoy },
+    { to: `${home}/verification`, label: 'Verification', icon: ShieldCheck },
     { to: `${home}/settings`, label: 'Settings', icon: Settings },
   ]
   return (
     <div className="min-h-screen bg-[#f7f7fc] text-slate-900">
       <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 lg:px-8">
         <div className="flex items-center gap-3">
+          <NotificationMenu home={home} />
           <button
             className="lg:hidden"
             onClick={() => setOpen(!open)}

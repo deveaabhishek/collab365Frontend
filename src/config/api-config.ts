@@ -19,8 +19,11 @@ export function resolveApiConfig(mode: string, values: PublicEnvironment) {
     throw new Error(`${variable} must be an HTTP(S) origin without a path, query, or credentials.`)
   }
   const host = origin.hostname.replace(/\.$/, '')
-  const loopback = host === 'localhost' || host.endsWith('.localhost') || host.startsWith('127.') ||
+  const loopback = host === 'localhost' || host.endsWith('.localhost') || /^127(?:\.\d{1,3}){3}$/.test(host) ||
     ['[::1]', '[::]', '0.0.0.0'].includes(host) || host.startsWith('[::ffff:7f')
+  if (environment === 'local' && origin.protocol !== 'https:' && !loopback) {
+    throw new Error(`${variable} must use HTTPS for a non-loopback API.`)
+  }
   if (environment !== 'local' && (origin.protocol !== 'https:' || loopback)) {
     throw new Error(`${variable} must be a non-loopback HTTPS origin.`)
   }

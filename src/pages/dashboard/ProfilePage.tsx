@@ -4,7 +4,7 @@ import { toast } from 'sonner'
 import { catalogApi, individualApi, influencerApi } from '../../api/endpoints'
 import { useAuth } from '../../features/auth/useAuth'
 import { Button, Card, Input, PageTitle } from '../../components/ui'
-import { errorMessage, items, label, record } from '../../lib/data'
+import { collection, errorMessage, items, label, record } from '../../lib/data'
 import type { ApiError } from '../../api/client'
 
 function IndividualProfile() {
@@ -46,6 +46,7 @@ function IndividualProfile() {
         </p>
       ) : (
         <>
+          {missing && <p className="mt-3 text-sm text-slate-600">Your profile has not been created yet.</p>}
           <p className="mt-3 text-sm text-slate-500">Current biography</p>
           <p className="mt-1 whitespace-pre-wrap text-slate-700">
             {label(data.biography, 'No biography yet.')}
@@ -75,6 +76,7 @@ function InfluencerProfile() {
     queryFn: influencerApi.get,
     retry: false,
   })
+  const hasCreatorProfile = profile.isSuccess && profile.data !== null
   const categories = useQuery({
     queryKey: ['categories'],
     queryFn: () => catalogApi.categories(),
@@ -82,27 +84,27 @@ function InfluencerProfile() {
   const selectedCategories = useQuery({
     queryKey: ['influencer-categories'],
     queryFn: influencerApi.categories,
-    enabled: profile.isSuccess,
+    enabled: hasCreatorProfile,
   })
   const languages = useQuery({
     queryKey: ['influencer-languages'],
     queryFn: influencerApi.languages,
-    enabled: profile.isSuccess,
+    enabled: hasCreatorProfile,
   })
   const pricing = useQuery({
     queryKey: ['influencer-pricing'],
     queryFn: influencerApi.pricing,
-    enabled: profile.isSuccess,
+    enabled: hasCreatorProfile,
   })
   const availability = useQuery({
     queryKey: ['influencer-availability'],
     queryFn: influencerApi.availability,
-    enabled: profile.isSuccess,
+    enabled: hasCreatorProfile,
   })
   const portfolio = useQuery({
     queryKey: ['influencer-portfolio'],
     queryFn: influencerApi.portfolio,
-    enabled: profile.isSuccess,
+    enabled: hasCreatorProfile,
   })
   const [creatorName, setCreatorName] = useState('')
   const [bio, setBio] = useState<string | null>(null)
@@ -113,7 +115,6 @@ function InfluencerProfile() {
   const [languageCodes, setLanguageCodes] = useState('')
   const [priceTitle, setPriceTitle] = useState('')
   const [priceMinor, setPriceMinor] = useState('')
-  const [currency, setCurrency] = useState('INR')
   const [startAt, setStartAt] = useState('')
   const [endAt, setEndAt] = useState('')
   const [portfolioTitle, setPortfolioTitle] = useState('')
@@ -125,8 +126,8 @@ function InfluencerProfile() {
   const [editPublic, setEditPublic] = useState(false)
   const [savingEdit, setSavingEdit] = useState(false)
   const data = record(profile.data)
-  const currentCategoryIds = items(selectedCategories.data)
-    .map((item) => label(item.id ?? item.categoryId, ''))
+  const currentCategoryIds = collection(selectedCategories.data)
+    .map(item => label(typeof item === 'string' ? item : record(item).categoryId ?? record(item).id, ''))
     .filter(Boolean)
   async function run(action: () => Promise<unknown>, key?: string) {
     try {
@@ -173,12 +174,14 @@ function InfluencerProfile() {
           Creator name
           <Input
             value={creatorName}
+            minLength={2}
+            maxLength={160}
             onChange={(event) => setCreatorName(event.target.value)}
           />
         </label>
         <Button
           className="mt-4"
-          disabled={!creatorName.trim()}
+          disabled={creatorName.trim().length < 2}
           onClick={() =>
             run(
               () => influencerApi.create(creatorName.trim()),
@@ -210,7 +213,7 @@ function InfluencerProfile() {
           <label className="text-sm font-medium">
             Biography
             <textarea
-              maxLength={3000}
+              maxLength={5000}
               value={bio ?? label(data.bio, '')}
               onChange={(event) => setBio(event.target.value)}
               placeholder="Tell people about your work"
@@ -265,14 +268,14 @@ function InfluencerProfile() {
           Current:{' '}
           {selectedCategories.isLoading ? 'Loading selected categories…'
             : selectedCategories.isError ? 'Selected categories unavailable'
-            : items(selectedCategories.data)
-            .map((item) => label(item.name ?? item.title))
-            .join(', ') || 'None selected'}
+            : currentCategoryIds.length ? `${currentCategoryIds.length} selected` : 'None selected'}
         </p>
         {categories.isError ? (
           <p role="alert" className="text-sm text-red-600">The category catalogue is unavailable.</p>
         ) : categories.isLoading ? (
           <p>Loading categories…</p>
+        ) : !items(categories.data).length ? (
+          <p className="text-sm text-slate-600">No categories are available yet.</p>
         ) : (
           <div className="mt-4 grid gap-2 sm:grid-cols-2">
             {items(categories.data).map((item) => {
@@ -298,7 +301,7 @@ function InfluencerProfile() {
         )}
         <Button
           className="mt-4"
-          disabled={!selectedCategories.isSuccess || !categories.isSuccess}
+          disabled={!selectedCategories.isSuccess || !categories.isSuccess || !items(categories.data).length || categoryIds === null || categoryIds.length > 20}
           onClick={() =>
             run(
               () => influencerApi.setCategories(categoryIds ?? currentCategoryIds),
@@ -314,8 +317,8 @@ function InfluencerProfile() {
         <p className="mt-2 text-sm text-slate-600">
           Current:{' '}
           {languages.isLoading ? 'Loading languages…' : languages.isError ? 'Languages unavailable'
-            : items(languages.data)
-            .map((item) => label(item.code ?? item.languageCode))
+            : collection(languages.data)
+            .map(item => label(typeof item === 'string' ? item : record(item).code ?? record(item).languageCode))
             .join(', ') || 'None listed'}
         </p>
         <label className="mt-4 block text-sm">
@@ -365,11 +368,7 @@ function InfluencerProfile() {
             inputMode="numeric"
             placeholder="Price in minor units"
           />
-          <Input
-            value={currency}
-            onChange={(event) => setCurrency(event.target.value.toUpperCase())}
-            placeholder="Currency"
-          />
+          <Input value="INR" readOnly aria-label="Currency" />
         </div>
         <p className="mt-2 text-xs text-slate-500">
           Enter an integer amount in minor currency units, such as paise.
@@ -383,7 +382,7 @@ function InfluencerProfile() {
                 influencerApi.setPricing({
                   title: priceTitle,
                   priceMinor,
-                  currency,
+                  currency: 'INR',
                 }),
               'influencer-pricing',
             )
@@ -440,6 +439,7 @@ function InfluencerProfile() {
       </Card>
       <Card>
         <h2 className="text-xl font-semibold">Portfolio</h2>
+        <p className="mt-2 text-sm text-slate-600">Add work with an HTTPS link. File uploads are unavailable on EC2.</p>
         <div className="mt-4 grid gap-3 sm:grid-cols-2">
           <Input
             value={portfolioTitle}

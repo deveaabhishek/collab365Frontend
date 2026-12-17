@@ -7,8 +7,8 @@ import App from '../../src/app/App'
 import { AppProviders } from '../../src/app/AppProviders'
 import { queryClient } from '../../src/app/query-client'
 import { enrollmentHandoff, tokens } from '../../src/api/token-manager'
-import { api, publicClient, path } from '../../src/api/client'
-import { healthApi, organizationApi } from '../../src/api/endpoints'
+import { api, publicClient, path, withRoleSwitch } from '../../src/api/client'
+import { healthApi, influencerApi, organizationApi } from '../../src/api/endpoints'
 import { store } from '../../src/store'
 import { clearUser } from '../../src/store/auth'
 import { apiConfig } from '../../src/config/env'
@@ -71,7 +71,10 @@ it('logs in, fetches /me, then opens the assigned role dashboard', async () => {
   render(<AppProviders><App /></AppProviders>)
   const user = userEvent.setup()
   await user.type(await screen.findByLabelText('Email', {}, { timeout: 10_000 }), 'test@example.test')
-  await user.type(screen.getByLabelText('Password'), 'valid-password')
+  const password = screen.getByLabelText('Password', { exact: true })
+  await user.type(password, 'valid-password')
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+  expect(password).toHaveValue('valid-password')
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
   expect(await screen.findByRole('heading', { name: 'Welcome, Test User' }, { timeout: 10_000 })).toBeInTheDocument()
   expect(window.location.pathname).toBe('/dashboard/individual')
@@ -94,6 +97,102 @@ it('coordinates concurrent 401 responses through one rotating refresh', async ()
   expect(responses).toHaveLength(2)
   expect(refreshCalls).toBe(1)
   expect(tokens.getRefresh()).toBe('new-refresh')
+})
+
+it('waits for an in-flight refresh before starting a role switch', async () => {
+  let started = false
+  let release!: () => void
+  const pending = new Promise<void>(resolve => { release = resolve })
+  const switchAction = vi.fn(() => {
+    expect(tokens.getAccess()).toBe('rotated-access')
+    expect(tokens.getRefresh()).toBe('rotated-refresh')
+    return Promise.resolve()
+  })
+  server.use(
+    http.get(endpoint('/me'), ({ request }) => request.headers.get('Authorization') === 'Bearer rotated-access'
+      ? data({ activeRole: 'INDIVIDUAL' }) : unauthorized()),
+    http.post(endpoint('/auth/refresh'), async () => {
+      started = true
+      await pending
+      return data({ accessToken: 'rotated-access', refreshToken: 'rotated-refresh' })
+    }),
+  )
+  tokens.set({ accessToken: 'expired', refreshToken: 'old-refresh' })
+  const read = api.get(path('/me'))
+  await vi.waitFor(() => expect(started).toBe(true))
+  const switching = withRoleSwitch(switchAction)
+  expect(switchAction).not.toHaveBeenCalled()
+  release()
+  await Promise.all([read, switching])
+  expect(switchAction).toHaveBeenCalledTimes(1)
+})
+
+it('surfaces a rate limit with its request ID without automatically retrying', async () => {
+  const handler = vi.fn(() => HttpResponse.json({ error: 'RATE_LIMITED' }, {
+    status: 429, headers: { 'X-Request-Id': 'fixture-rate-limit' },
+  }))
+  server.use(http.get(endpoint('/categories'), handler))
+  await expect(queryClient.fetchQuery({
+    queryKey: ['rate-limited-categories'],
+    queryFn: () => publicClient.get(path('/categories')),
+    retryDelay: 0,
+  })).rejects.toMatchObject({ status: 429, requestId: 'fixture-rate-limit', message: 'Too many requests. Try again later.' })
+  expect(handler).toHaveBeenCalledTimes(1)
+})
+
+it('uses documented Influencer and organization routes and request shapes', async () => {
+  const id = '203765e9-e6e0-44f0-9816-d91e8178b3cf'
+  const profile = '/influencers/me'
+  const organization = `/organizations/${id}`
+  const price = { title: 'Short video', priceMinor: '250000', currency: 'INR' as const }
+  const slot = { startAt: '2030-10-01T09:00:00+05:30', endAt: '2030-10-01T10:00:00+05:30', available: true }
+  const portfolioItem = { title: 'Example reel', contentUrl: 'https://example.test/reel', public: true }
+  const newOrganization = { name: 'Example Brand', slug: 'example-brand', type: 'BRAND' as const }
+  const cases = [
+    { method: 'POST', suffix: profile, body: { creatorName: 'Creator' }, call: () => influencerApi.create('Creator'), status: 201 },
+    { method: 'GET', suffix: profile, call: influencerApi.get },
+    { method: 'PATCH', suffix: profile, body: { profileVisibility: 'PUBLIC' }, call: () => influencerApi.update({ profileVisibility: 'PUBLIC' }) },
+    { method: 'GET', suffix: `${profile}/categories`, call: influencerApi.categories },
+    { method: 'PUT', suffix: `${profile}/categories`, body: { categoryIds: [id] }, call: () => influencerApi.setCategories([id]) },
+    { method: 'GET', suffix: `${profile}/languages`, call: influencerApi.languages },
+    { method: 'PUT', suffix: `${profile}/languages`, body: { languageCodes: ['en', 'hi'] }, call: () => influencerApi.setLanguages(['en', 'hi']) },
+    { method: 'GET', suffix: `${profile}/pricing`, call: influencerApi.pricing },
+    { method: 'PUT', suffix: `${profile}/pricing`, body: price, call: () => influencerApi.setPricing(price) },
+    { method: 'GET', suffix: `${profile}/availability`, call: influencerApi.availability },
+    { method: 'PUT', suffix: `${profile}/availability`, body: slot, call: () => influencerApi.setAvailability(slot), status: 201 },
+    { method: 'GET', suffix: `${profile}/dashboard`, call: influencerApi.dashboard },
+    { method: 'GET', suffix: `${profile}/portfolio`, call: influencerApi.portfolio },
+    { method: 'POST', suffix: `${profile}/portfolio`, body: portfolioItem, call: () => influencerApi.addPortfolio(portfolioItem), status: 201 },
+    { method: 'PATCH', suffix: `${profile}/portfolio/${id}`, body: { public: false }, call: () => influencerApi.editPortfolio(id, { public: false }) },
+    { method: 'DELETE', suffix: `${profile}/portfolio/${id}`, call: () => influencerApi.deletePortfolio(id), status: 204 },
+    { method: 'GET', suffix: `/influencers/${id}`, call: () => influencerApi.publicProfile(id), public: true },
+    { method: 'GET', suffix: `/influencers/${id}/portfolio`, call: () => influencerApi.publicPortfolio(id), public: true },
+    { method: 'POST', suffix: '/organizations', body: newOrganization, call: () => organizationApi.create(newOrganization), status: 201 },
+    { method: 'GET', suffix: '/organizations', call: organizationApi.list },
+    { method: 'GET', suffix: organization, call: () => organizationApi.get(id) },
+    { method: 'PATCH', suffix: organization, body: { name: 'Renamed' }, call: () => organizationApi.update(id, 'Renamed') },
+    { method: 'GET', suffix: `${organization}/members`, call: () => organizationApi.members(id) },
+    { method: 'POST', suffix: `${organization}/ownership-transfers`, body: { recipientId: id }, call: () => organizationApi.transfer(id, id), status: 201 },
+    { method: 'POST', suffix: `${organization}/ownership-transfers/${id}/accept`, call: () => organizationApi.acceptTransfer(id, id) },
+  ]
+  tokens.set({ accessToken: 'marketplace-fixture' })
+  let requestIndex = 0
+  server.use(http.all('*', async ({ request }) => {
+    const expected = cases[requestIndex++]
+    if (!expected) return new HttpResponse(null, { status: 500 })
+    expect(request.method).toBe(expected.method)
+    expect(request.url).toBe(endpoint(expected.suffix))
+    expect(request.headers.get('Authorization')).toBe(expected.public ? null : 'Bearer marketplace-fixture')
+    if (expected.body) {
+      expect(request.headers.get('Content-Type')).toContain('application/json')
+      expect(await request.json()).toEqual(expected.body)
+    }
+    return expected.status === 204 ? new HttpResponse(null, { status: 204 }) : HttpResponse.json({ data: { id } }, { status: expected.status })
+  }))
+  for (const operation of cases) {
+    await expect(operation.call()).resolves.toEqual(operation.status === 204 ? undefined : { id })
+  }
+  expect(requestIndex).toBe(cases.length)
 })
 
 it('refreshes an expired context without automatically replaying a mutation', async () => {
@@ -185,10 +284,22 @@ it('submits public registration using only documented public roles without estab
   expect(screen.queryByRole('checkbox', { name: 'SUPER ADMIN' })).toBeNull()
   await user.type(screen.getByLabelText('Display name'), 'Registration Fixture')
   await user.type(screen.getByLabelText('Email'), 'register@example.test')
-  await user.type(screen.getByLabelText('Password'), 'isolated-registration-password')
+  const password = screen.getByLabelText('Password', { exact: true })
+  await user.type(password, 'too-short')
   await user.click(screen.getByRole('checkbox', { name: 'INDIVIDUAL' }))
+  await user.click(screen.getByRole('button', { name: 'Show password' }))
+  expect(password).toHaveAttribute('type', 'text')
+  await user.click(screen.getByRole('button', { name: 'Create account' }))
+  expect(await screen.findByText('Use at least 12 characters.')).toBeInTheDocument()
+  expect(submissions).toEqual([])
+  await user.clear(password)
+  await user.type(password, 'isolated-registration-password')
+  await user.click(screen.getByRole('button', { name: 'Hide password' }))
+  expect(password).toHaveAttribute('type', 'password')
+  expect(password).toHaveValue('isolated-registration-password')
   await user.click(screen.getByRole('button', { name: 'Create account' }))
   expect(await screen.findByText(/Registration submitted/)).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/login')
   expect(submissions).toEqual([{
     displayName: 'Registration Fixture', email: 'register@example.test', password: 'isolated-registration-password', roles: ['INDIVIDUAL'],
   }])
@@ -196,11 +307,13 @@ it('submits public registration using only documented public roles without estab
 }, 20_000)
 
 it.each([
-  { role: 'SUPER_ADMIN', route: '/staff/super-admin', title: 'Platform control center', enroll: true },
-  { role: 'ADMIN', route: '/staff/admin', title: 'Operations workspace', enroll: false },
-  { role: 'TEAM_MANAGER', route: '/staff/team-manager', title: 'Team operations', enroll: false },
-  { role: 'TEAM_MEMBER', route: '/staff/team-member', title: 'My work', enroll: false },
-])('routes $role only after completing the isolated MFA exchange', async ({ role, route, title, enroll }) => {
+  { role: 'SUPER_ADMIN', route: '/super-admin', title: 'Platform control center', enroll: true },
+  { role: 'ADMIN', route: '/admin', title: 'Operations workspace', enroll: true },
+  { role: 'TEAM_MANAGER', route: '/admin', title: 'Team operations', enroll: true },
+  { role: 'TEAM_MEMBER', route: '/team-member', title: 'My work', enroll: true },
+  { role: 'TEAM_MANAGER', route: '/admin', title: 'Team operations', enroll: false },
+  { role: 'TEAM_MEMBER', route: '/team-member', title: 'My work', enroll: false },
+])('routes $role only after completing MFA (enrollment=$enroll)', async ({ role, route, title, enroll }) => {
   const challengeToken = 'isolated-challenge'
   const codeRequests: unknown[] = []
   let userReads = 0
@@ -248,7 +361,12 @@ it.each([
   if (enroll) {
     await screen.findByRole('heading', { name: 'Save your recovery codes' })
     expect(userReads).toBe(0)
-    await user.click(screen.getByRole('button', { name: 'I have saved them' }))
+    expect(tokens.getAccess()).toBeNull()
+    const continueButton = screen.getByRole('button', { name: 'Continue to Dashboard' })
+    expect(continueButton).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Download Recovery Codes' })).toBeVisible()
+    await user.click(screen.getByRole('checkbox', { name: 'I have securely saved my recovery codes.' }))
+    await user.click(continueButton)
   }
   await screen.findByRole('heading', { name: title }, { timeout: 10_000 })
   expect(window.location.pathname).toBe(route)
@@ -271,7 +389,7 @@ it('keeps a denied role switch in the current workspace and routes after a serve
       expect(request.headers.get('Authorization')).toBe('Bearer test-access')
       const body = await request.json() as { role: string }
       switches.push(body)
-      return body.role === 'INFLUENCER' ? data({ accessToken: 'switched-access' })
+      return body.role === 'INFLUENCER' ? data({ accessToken: 'switched-access', refreshToken: 'unexpected-refresh' })
         : HttpResponse.json({ error: 'FORBIDDEN' }, { status: 403 })
     }),
     http.post(endpoint('/auth/logout'), ({ request }) => {

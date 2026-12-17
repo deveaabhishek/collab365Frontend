@@ -29,21 +29,22 @@ async function mockAdminApi(page: Page, role = 'ADMIN', challenge = false, count
 async function signIn(page: Page) {
   await page.goto('/login')
   await page.getByLabel('Email').fill('admin@example.test')
-  await page.getByLabel('Password').fill('mock-password')
+  await page.getByLabel('Password', { exact: true }).fill('mock-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
 test('Admin workspace shows real account services and blocks pending management requests', async ({ page }) => {
   const requests = await mockAdminApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/admin$/)
+  await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { name: 'Operations workspace' })).toBeVisible()
   await expect(page.getByRole('link', { name: 'Account settings for Example Admin' })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Workspace sections' })
   await nav.getByRole('button', { name: 'User Management' }).click()
   await nav.getByRole('link', { name: 'All assigned users' }).click()
   await expect(page.getByRole('heading', { name: 'Authorized Admin API required' })).toBeVisible()
-  await expect(page.getByText('Records are unavailable until a documented, scoped list endpoint is mounted.')).toBeVisible()
+  await expect(page.getByText(/This feature requires a scoped service on the backend/)).toBeVisible()
+  await expect(page.getByRole('table')).toHaveCount(0)
   await nav.getByRole('button', { name: 'Team Operations' }).click()
   await nav.getByRole('button', { name: 'Task Management' }).click()
   await nav.getByRole('link', { name: 'Tasks', exact: true }).click()
@@ -62,7 +63,7 @@ test('Admin workspace shows real account services and blocks pending management 
 test('Admin active role cannot open Super Admin workspace', async ({ page }) => {
   await mockAdminApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/admin$/)
+  await expect(page).toHaveURL(/\/admin$/)
   await page.evaluate(() => { history.pushState({}, '', '/staff/super-admin'); dispatchEvent(new PopStateEvent('popstate')) })
   await expect(page).toHaveURL(/\/forbidden$/)
 })
@@ -78,7 +79,7 @@ test('incomplete Admin MFA challenge never establishes a workspace session', asy
 test('Admin workspace is responsive and accessible with mocked account data', async ({ page }, testInfo) => {
   await mockAdminApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/admin$/)
+  await expect(page).toHaveURL(/\/admin$/)
   for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })
     await expect(page.getByRole('heading', { name: 'Operations workspace' })).toBeVisible()

@@ -1,9 +1,8 @@
-import { createContext, useContext, type ReactNode } from 'react'
 import * as endpoints from '../../api/endpoints'
 import { rolePath, type UserRole } from '../../constants/roles'
 import { useAuth } from '../auth/useAuth'
 
-export const liveStaffApi = {
+const staffApi = {
   catalogApi: endpoints.catalogApi,
   notificationsApi: endpoints.notificationsApi,
   rolesApi: endpoints.rolesApi,
@@ -18,34 +17,13 @@ export const liveStaffApi = {
   },
 }
 
-type PreviewWorkspace = {
-  api: typeof liveStaffApi
-  user: endpoints.CurrentUser
-  home: string
-  controls: ReactNode
-  exit: () => void
-}
-
-export const PreviewWorkspaceContext = createContext<PreviewWorkspace | null>(null)
-
 export function useWorkspaceApi() {
-  return useContext(PreviewWorkspaceContext)?.api ?? liveStaffApi
+  return staffApi
 }
 
 export function useWorkspace() {
-  const preview = useContext(PreviewWorkspaceContext)
-  const auth = useAuth()
-  const user = preview?.user ?? auth.user
-  const home = preview?.home ?? (user ? rolePath[user.activeRole] : '/')
-
-  return {
-    user,
-    home,
-    preview,
-    logout: preview ? async () => preview.exit() : auth.logout,
-    clear: preview?.exit ?? auth.clear,
-    switchRole: auth.switchRole,
-  }
+  const { user, logout, clear, switchRole } = useAuth()
+  return { user, home: user ? rolePath[user.activeRole] : '/', logout, clear, switchRole }
 }
 
 export function hasProfile(role: UserRole) {

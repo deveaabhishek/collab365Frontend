@@ -8,9 +8,11 @@ import { clearUser, setUser } from '../../src/store/auth'
 import { rolePath, USER_ROLES } from '../../src/constants/roles'
 
 describe('role navigation', () => {
-  it('has a distinct dashboard for every backend role', () => {
+  it('shares the Admin route with Team Manager and keeps the other dashboards distinct', () => {
     expect(new Set(USER_ROLES).size).toBe(10)
-    expect(new Set(Object.values(rolePath)).size).toBe(10)
+    expect(rolePath.ADMIN).toBe('/admin')
+    expect(rolePath.TEAM_MANAGER).toBe(rolePath.ADMIN)
+    expect(new Set(Object.values(rolePath)).size).toBe(9)
   })
   it('denies an unauthenticated protected route', () => {
     store.dispatch(clearUser())

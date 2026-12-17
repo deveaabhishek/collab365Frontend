@@ -44,14 +44,14 @@ async function mockSuperAdminApi(page: Page, { role = 'SUPER_ADMIN', countUnavai
 async function signIn(page: Page) {
   await page.goto('/login')
   await page.getByLabel('Email').fill('admin@example.test')
-  await page.getByLabel('Password').fill('mock-password')
+  await page.getByLabel('Password', { exact: true }).fill('mock-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
 const sidebar = (page: Page) => page.getByRole('navigation', { name: 'Workspace sections' })
 const invitationPath = `${rolePath.SUPER_ADMIN}/invitations`
 
-test('invitation center reviews all nine types without requesting or collecting invitation data', async ({ page }, testInfo) => {
+test('invitation center shows its unavailable state without requesting or collecting invitation data', async ({ page }, testInfo) => {
   await mockSuperAdminApi(page)
   const invitationRequests: string[] = []
   page.on('request', request => {
@@ -68,25 +68,8 @@ test('invitation center reviews all nine types without requesting or collecting 
   await expect(page).toHaveURL(invitationPath)
   await expect(link).toHaveAttribute('aria-current', 'page')
   await expect(page.getByRole('heading', { name: 'Platform invitations unavailable' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Send invitation' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Send invitation' })).toHaveCount(0)
   await expect(page.getByRole('textbox')).toHaveCount(0)
-  await expect(page.getByText('Unavailable', { exact: true })).toHaveCount(6)
-
-  const picker = page.getByLabel('Review invitation types')
-  expect(await picker.locator('optgroup').evaluateAll(groups => groups.map(group => group.getAttribute('label'))))
-    .toEqual(['Company Staff', 'Creators & Talent', 'Brands & Businesses'])
-  await expect(picker.locator('option')).toHaveCount(9)
-  const types = {
-    ADMIN: 'Admin', TEAM_MANAGER: 'Team Manager', TEAM_MEMBER: 'Team Member',
-    INFLUENCER: 'Influencer', INFLUENCER_MANAGER: 'Influencer Manager', BRAND_MANAGER: 'Brand Manager',
-    BRAND: 'Brand', INDIVIDUAL: 'Individual', COMPANY: 'Company',
-  }
-  for (const [id, label] of Object.entries(types)) {
-    await picker.selectOption(id)
-    await expect(page.getByRole('heading', { name: `${label} details to confirm`, exact: true })).toBeVisible()
-  }
-  await expect(page.getByText('Authorized representative', { exact: true })).toBeVisible()
-  await expect(page.getByText('Reporting Manager', { exact: true })).toHaveCount(0)
   await page.screenshot({ path: testInfo.outputPath('invitations-desktop.png'), animations: 'disabled' })
   await page.setViewportSize({ width: 390, height: 844 })
   const result = await new AxeBuilder({ page }).analyze()
@@ -99,7 +82,7 @@ test('invitation center reviews all nine types without requesting or collecting 
 test('invitation center requires authentication', async ({ page }) => {
   await page.goto(invitationPath)
   await expect(page).toHaveURL('/login')
-  await expect(page.getByLabel('Review invitation types')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Platform invitations unavailable' })).toHaveCount(0)
 })
 
 test('a Super Admin MFA challenge does not establish access to the invitation center', async ({ page }) => {
@@ -111,7 +94,7 @@ test('a Super Admin MFA challenge does not establish access to the invitation ce
     dispatchEvent(new PopStateEvent('popstate'))
   }, invitationPath)
   await expect(page).toHaveURL('/login')
-  await expect(page.getByLabel('Review invitation types')).toHaveCount(0)
+  await expect(page.getByRole('heading', { name: 'Platform invitations unavailable' })).toHaveCount(0)
 })
 
 for (const role of ['ADMIN', 'TEAM_MANAGER', 'TEAM_MEMBER', 'INFLUENCER'] as const) {
@@ -124,14 +107,14 @@ for (const role of ['ADMIN', 'TEAM_MANAGER', 'TEAM_MEMBER', 'INFLUENCER'] as con
       dispatchEvent(new PopStateEvent('popstate'))
     }, invitationPath)
     await expect(page).toHaveURL('/forbidden')
-    await expect(page.getByLabel('Review invitation types')).toHaveCount(0)
+    await expect(page.getByRole('heading', { name: 'Platform invitations unavailable' })).toHaveCount(0)
   })
 }
 
 test('Super Admin workspace uses documented account APIs and blocks pending management actions', async ({ page }) => {
   const { adminRequests } = await mockSuperAdminApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/super-admin$/)
+  await expect(page).toHaveURL(/\/super-admin$/)
   await expect(page.getByRole('heading', { name: 'Platform control center' })).toBeVisible()
   await page.getByRole('button', { name: 'Collapse sidebar' }).click()
   await expect(page.getByRole('button', { name: 'Expand sidebar' })).toBeVisible()
@@ -142,7 +125,7 @@ test('Super Admin workspace uses documented account APIs and blocks pending mana
   await sidebar(page).getByRole('button', { name: 'User Management' }).click()
   await sidebar(page).getByRole('link', { name: 'All users' }).click()
   await expect(page.getByRole('heading', { name: 'Authorized admin API required' })).toBeVisible()
-  await expect(page.getByRole('button', { name: 'Add new' })).toBeDisabled()
+  await expect(page.getByRole('button', { name: 'Add new' })).toHaveCount(0)
   await sidebar(page).getByRole('button', { name: 'System & Security' }).click()
   await sidebar(page).getByRole('link', { name: 'System health' }).click()
   await expect(page.getByRole('heading', { name: 'System health' }).last()).toBeVisible()
@@ -160,7 +143,7 @@ test('mobile drawer contains focus, locks scrolling, and closes on Escape or nav
   await mockSuperAdminApi(page)
   await page.setViewportSize({ width: 390, height: 844 })
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/super-admin$/)
+  await expect(page).toHaveURL(/\/super-admin$/)
   await expect(page.getByRole('heading', { name: 'Platform control center' })).toBeVisible()
   const open = page.getByRole('button', { name: 'Open menu' })
   await open.click()

@@ -5,10 +5,12 @@ import { useForm } from 'react-hook-form'
 import { zodResolver } from '@hookform/resolvers/zod'
 import { z } from 'zod'
 import { toast } from 'sonner'
-import { authApi, type LoginResult } from '../../api/endpoints'
+import { authApi, type Credentials, type LoginResult } from '../../api/endpoints'
 import { enrollmentHandoff } from '../../api/token-manager'
 import { useAuth } from '../../features/auth/useAuth'
+import { RecoveryCodesStep } from '../../features/auth/RecoveryCodesStep'
 import { Button, Card, Input, PageTitle } from '../../components/ui'
+import { PasswordInput } from '../../components/PasswordInput'
 import { errorMessage } from '../../lib/data'
 
 const schema = z.object({ email: z.email().max(320), password: z.string().min(1).max(128) })
@@ -17,6 +19,7 @@ type Values = z.infer<typeof schema>
 export default function LoginPage() {
   const { establish } = useAuth()
   const [challenge, setChallenge] = useState<LoginResult | null>(enrollmentHandoff.read)
+  const [enrollment, setEnrollment] = useState<{ credentials: Credentials; codes: string[] } | null>(null)
   const [provisioningUri, setProvisioningUri] = useState('')
   const [qrImage, setQrImage] = useState('')
   const [code, setCode] = useState('')
@@ -72,10 +75,16 @@ export default function LoginPage() {
         challenge.next === 'MFA_ENROLLMENT_REQUIRED'
           ? await authApi.enrollmentConfirm(challenge.challengeToken, code)
           : await authApi.challengeVerify(challenge.challengeToken, code)
-      if (result.next) throw new Error('Authentication was not completed.')
-      if (Array.isArray(result.recoveryCodes) && result.recoveryCodes.length) {
-        // Show once in this private browser session; never persist or log them.
-        setChallenge({ ...result, next: undefined })
+      if (result.next || !result.accessToken || !result.refreshToken) throw new Error('Authentication was not completed.')
+      if (challenge.next === 'MFA_ENROLLMENT_REQUIRED') {
+        const suppliedCodes = 'recoveryCodes' in result ? result.recoveryCodes : undefined
+        const codes = Array.isArray(suppliedCodes) && suppliedCodes.every((item): item is string => typeof item === 'string' && item.trim().length > 0)
+          ? suppliedCodes : []
+        setEnrollment({ credentials: { accessToken: result.accessToken, refreshToken: result.refreshToken }, codes })
+        setChallenge(null)
+        setCode('')
+        setQrImage('')
+        setProvisioningUri('')
         return
       }
       await establish(result)
@@ -99,33 +108,20 @@ export default function LoginPage() {
     }
   }
 
-  if (challenge?.recoveryCodes?.length)
-    return (
-      <main className="mx-auto max-w-lg py-20">
-        <Card>
-          <PageTitle
-            title="Save your recovery codes"
-            description="These one-time codes will not be shown again. Store them securely."
-          />
-          <ul className="mb-6 grid grid-cols-2 gap-2 font-mono text-sm">
-            {challenge.recoveryCodes.map((item) => (
-              <li key={item} className="rounded bg-slate-100 p-2">
-                {item}
-              </li>
-            ))}
-          </ul>
-          <Button
-            onClick={() =>
-              establish(challenge).catch((error) =>
-                toast.error(errorMessage(error)),
-              )
-            }
-          >
-            I have saved them
-          </Button>
-        </Card>
-      </main>
-    )
+  async function continueAfterEnrollment() {
+    if (!enrollment || busy) return
+    setBusy(true)
+    try {
+      await establish(enrollment.credentials)
+      setEnrollment(null)
+    } catch (error) {
+      toast.error(errorMessage(error))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (enrollment) return <RecoveryCodesStep codes={enrollment.codes} busy={busy} onContinue={continueAfterEnrollment} />
 
   return (
     <main className="mx-auto max-w-md py-20">
@@ -147,14 +143,11 @@ export default function LoginPage() {
             {errors.email && (
               <p className="text-sm text-red-600">Enter a valid email.</p>
             )}
-            <label className="block text-sm font-medium">
-              Password
-              <Input
-                type="password"
-                autoComplete="current-password"
-                {...register('password')}
-              />
-            </label>
+            <PasswordInput
+              label="Password"
+              autoComplete="current-password"
+              {...register('password')}
+            />
             <Button type="submit" disabled={isSubmitting} className="w-full">
               {isSubmitting ? 'Signing in…' : 'Sign in'}
             </Button>
@@ -228,12 +221,6 @@ export default function LoginPage() {
               Create an account
             </Link>
           </p>
-        )}
-        {import.meta.env.DEV && !challenge && (
-          <div className="mt-5 rounded-xl border border-violet-200 bg-violet-50 p-4 text-sm text-slate-700">
-            <Link to="/preview" className="font-semibold text-violet-800 underline underline-offset-4">Open staff workspace preview</Link>
-            <p className="mt-1">Preview Team Member, Admin, and Super Admin with sample data.</p>
-          </div>
         )}
       </Card>
     </main>

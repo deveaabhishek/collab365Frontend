@@ -2,6 +2,7 @@ import { useDispatch, useSelector } from 'react-redux'
 import { flushSync } from 'react-dom'
 import { useNavigate } from 'react-router-dom'
 import { authApi, type CurrentUser, type Credentials } from '../../api/endpoints'
+import { withRoleSwitch } from '../../api/client'
 import { enrollmentHandoff, tokens, type PendingEnrollment } from '../../api/token-manager'
 import { queryClient } from '../../app/query-client'
 import { isUserRole, rolePath } from '../../constants/roles'
@@ -14,7 +15,7 @@ export function useAuth() {
   const navigate = useNavigate()
 
   async function establish(credentials: Partial<Credentials>) {
-    if (!credentials.accessToken) throw new Error('Authentication was not completed')
+    if (!credentials.accessToken || !credentials.refreshToken) throw new Error('Authentication was not completed')
     queryClient.cancelQueries()
     queryClient.clear()
     dispatch(clearUser())
@@ -54,10 +55,11 @@ export function useAuth() {
   }
 
   async function switchRole(role: CurrentUser['activeRole']) {
-    const generation = tokens.generation()
-    const credentials = await authApi.switchRole(role)
-    if (generation !== tokens.generation()) return
-    await establish({ ...credentials, refreshToken: credentials.refreshToken ?? tokens.getRefresh() ?? undefined })
+    await withRoleSwitch(async generation => {
+      const { accessToken } = await authApi.switchRole(role)
+      if (generation !== tokens.generation()) return
+      await establish({ accessToken, refreshToken: tokens.getRefresh() ?? undefined })
+    })
   }
 
   return { user, establish, clear, logout, switchRole }

@@ -1,12 +1,11 @@
 import { useEffect, Suspense, lazy } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { ReactNode } from 'react'
 import { setSessionExpiredHandler } from '../api/client'
 import { useAuth } from '../features/auth/useAuth'
 import { AuthGuard, RoleGuard } from '../guards/RouteGuards'
 import { rolePath, PUBLIC_ROLES } from '../constants/roles'
 import { hasOrganizations, hasProfile, useWorkspace } from '../features/workspace/workspace'
-import { previewRoles, type PreviewRole } from '../features/preview/preview-roles'
 import { staffPaths, type StaffRole } from '../features/staff-shared/staff-routes'
 import StaffWorkspaceLayout from '../features/staff-shared/StaffWorkspaceLayout'
 import PublicLayout from '../layouts/PublicLayout'
@@ -34,7 +33,10 @@ const NotificationsPage = lazy(
 )
 const SettingsPage = lazy(() => import('../pages/dashboard/SettingsPage'))
 const OnboardingPage = lazy(() => import('../pages/dashboard/OnboardingPage'))
-const PreviewLayout = import.meta.env.DEV ? lazy(() => import('../features/preview/PreviewLayout')) : null
+const SupportPage = lazy(() => import('../pages/dashboard/SupportPage'))
+const SupportDetailPage = lazy(() => import('../pages/dashboard/SupportPage').then(module => ({ default: module.SupportDetailPage })))
+const VerificationPage = lazy(() => import('../pages/dashboard/VerificationPage'))
+const VerificationDetailPage = lazy(() => import('../pages/dashboard/VerificationPage').then(module => ({ default: module.VerificationDetailPage })))
 const SuperAdminDashboardPage = lazy(() => import('../pages/staff/super-admin/DashboardPage'))
 const AdminModulePage = lazy(() => import('../pages/staff/super-admin/AdminModulePage'))
 const SystemHealthPage = lazy(() => import('../pages/staff/super-admin/SystemHealthPage'))
@@ -68,6 +70,10 @@ function workspaceRoutes() {
     <Route path="organizations" element={<WorkspaceSection section="organizations"><OrganizationsPage /></WorkspaceSection>} />
     <Route path="notifications" element={<NotificationsPage />} />
     <Route path="onboarding" element={<OnboardingPage />} />
+    <Route path="support" element={<SupportPage />} />
+    <Route path="support/:ticketId" element={<SupportDetailPage />} />
+    <Route path="verification" element={<VerificationPage />} />
+    <Route path="verification/:verificationId" element={<VerificationDetailPage />} />
     <Route path="settings" element={<SettingsPage />} />
   </>
 }
@@ -104,13 +110,27 @@ const staffPages = {
   </>,
 } satisfies Record<StaffRole, ReactNode>
 
-function staffRoutes(role: StaffRole, base: string) {
+function staffRoutes(role: StaffRole, base?: string) {
   return <Route path={base} element={<StaffWorkspaceLayout />}>
     {staffPages[role]}
     <Route path={staffPaths.notifications} element={<NotificationsPage />} />
     <Route path={staffPaths.settings} element={<SettingsPage />} />
-    <Route path="*" element={<Navigate to={base} replace />} />
+    <Route path="*" element={<Navigate to={base ?? rolePath[role]} replace />} />
   </Route>
+}
+
+function AdminWorkspace() {
+  const role = useAuth().user?.activeRole
+  if (role !== 'ADMIN' && role !== 'TEAM_MANAGER') return <Navigate to="/forbidden" replace />
+  return <Routes>{staffRoutes(role)}</Routes>
+}
+
+function LegacyStaffRoute({ role }: { role: StaffRole }) {
+  const { pathname, search, hash } = useLocation()
+  const child = useParams()['*']
+  // Preserve the original encoded path rather than a decoded router parameter.
+  const suffix = child ? pathname.split('/').slice(3).join('/') : ''
+  return <Navigate to={`${rolePath[role]}${suffix ? `/${suffix}` : ''}${search}${hash}`} replace />
 }
 
 export default function App() {
@@ -125,14 +145,6 @@ export default function App() {
       }
     >
       <Routes>
-        {PreviewLayout && <>
-          <Route path="/preview" element={<PreviewLayout />} />
-          {(Object.keys(previewRoles) as PreviewRole[]).map((role) => (
-            <Route key={role} element={<PreviewLayout role={role} />}>
-              {staffRoutes(role, previewRoles[role].path)}
-            </Route>
-          ))}
-        </>}
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
           <Route path="categories" element={<CategoriesPage />} />
@@ -163,15 +175,18 @@ export default function App() {
         <Route element={<AuthGuard />}>
           <Route element={<SuperAdminGuard />}>
             {staffRoutes('SUPER_ADMIN', rolePath.SUPER_ADMIN)}
+            <Route path="/staff/super-admin/*" element={<LegacyStaffRoute role="SUPER_ADMIN" />} />
           </Route>
           <Route element={<AdminGuard />}>
-            {staffRoutes('ADMIN', rolePath.ADMIN)}
+            <Route path="/staff/admin/*" element={<LegacyStaffRoute role="ADMIN" />} />
           </Route>
           <Route element={<TeamManagerGuard />}>
-            {staffRoutes('TEAM_MANAGER', rolePath.TEAM_MANAGER)}
+            <Route path="/staff/team-manager/*" element={<LegacyStaffRoute role="TEAM_MANAGER" />} />
           </Route>
+          <Route path="/admin/*" element={<AdminWorkspace />} />
           <Route element={<TeamMemberGuard />}>
             {staffRoutes('TEAM_MEMBER', rolePath.TEAM_MEMBER)}
+            <Route path="/staff/team-member/*" element={<LegacyStaffRoute role="TEAM_MEMBER" />} />
           </Route>
           {PUBLIC_ROLES.map((role) => (
             <Route key={role} element={<RoleGuard role={role} />}>

@@ -3,10 +3,11 @@ import './generate-api-matrix.mjs'
 
 const read = file => readFileSync(file, 'utf8')
 const endpoints = JSON.parse(read('docs/api/API_INTEGRATION_MATRIX.json'))
-const api = new Map(endpoints.map(endpoint => [endpoint.clientFunction, endpoint]))
+const api = new Map(endpoints.map(endpoint => [endpoint.clientFunction ?? `${endpoint.method} ${endpoint.endpoint}`, endpoint]))
 const rolePaths = Object.fromEntries([...read('src/constants/roles.ts').matchAll(/^ {2}([A-Z_]+): '(\/[^']+)',/gm)]
   .map(([, role, path]) => [role, path]))
 const features = []
+const staffRoles = new Set(['SUPER_ADMIN', 'ADMIN', 'TEAM_MANAGER', 'TEAM_MEMBER'])
 const ui = {
   public: 'src/pages/public/',
   auth: 'src/pages/auth/',
@@ -19,21 +20,41 @@ function feature(featureId, featureName, frontendRoute, componentPath, status, o
   const operations = methods.map(id => {
     const operation = api.get(id)
     if (!operation) throw new Error(`Unknown API mapping: ${id}`)
-    return { method: operation.method, path: operation.endpoint, consumer: id, documentedMounted: true }
+    return {
+      method: operation.method, path: operation.endpoint, consumer: operation.clientFunction, documentedMounted: operation.backendMounted,
+      sourceDocument: operation.sourceDocument, productionStatus: operation.status,
+      ec2SmokeStatus: operation.ec2SmokeStatus, currentLiveVerification: operation.currentLiveVerification,
+      authentication: operation.authentication, permissions: operation.permissions,
+      fixture: operation.controlledTest, blocker: operation.backendBlocker,
+    }
   })
-  const frontendConnected = operations.length > 0 && !authorizedElsewhere && status !== 'BACKEND_ONLY'
+  const frontendConnected = operations.some(operation => operation.consumer) && !authorizedElsewhere && status !== 'BACKEND_ONLY'
+  const backendMounted = operations.length ? operations.every(operation => operation.documentedMounted) : null
+  const productionStatus = operations.length ? operations.every(operation => operation.productionStatus === 'LIVE_VERIFIED') ? 'LIVE_VERIFIED'
+    : operations.every(operation => operation.productionStatus === 'MOUNTED_BLOCKED') ? 'MOUNTED_BLOCKED'
+      : !backendMounted ? 'NOT_MOUNTED'
+        : frontendConnected ? 'FRONTEND_CONNECTED_UNVERIFIED' : 'MOUNTED_NOT_E2E_VERIFIED'
+    : status === 'BLOCKED_BY_CONFIGURATION' ? 'CONFIGURATION_BLOCKED'
+      : status === 'BLOCKED_BY_EXTERNAL_SERVICE' ? 'EXTERNAL_DEPENDENCY_BLOCKED'
+        : status === 'VERIFIED_COMPLETE' || status === 'MOCK_ONLY' ? 'FIXTURE_VERIFIED_ONLY'
+          : ['FRONTEND_ONLY', 'MISSING'].includes(status) && blocker ? 'NOT_MOUNTED' : status
   features.push({
     featureId, featureName, frontendRoute, componentPath,
-    servicePath: operations.length ? 'src/api/endpoints.ts' : null,
+    servicePath: frontendConnected ? 'src/api/endpoints.ts' : null,
     endpointMethod: operations.length === 1 ? operations[0].method : null,
     endpointPath: operations.length === 1 ? operations[0].path : null,
-    endpoints: operations, backendMounted: null, frontendConnected,
-    backendStatus: operations.length ? 'DOCUMENTED_BASELINE_CURRENT_MOUNT_UNVERIFIED' :
-      ['FRONTEND_ONLY', 'MISSING', 'BLOCKED_BY_EXTERNAL_SERVICE'].includes(status) ? 'NO_MATCHING_BASELINE_OPERATION' : 'NOT_APPLICABLE',
-    status, auth, database: operations.length ? 'Backend persistence expected when applicable; current dependencies unverified' : 'No API data',
-    authVerified: false, contractTested: status !== 'BACKEND_ONLY' && operations.some(operation => api.get(operation.consumer).controlledTest !== null),
+    endpoints: operations, backendMounted, frontendConnected,
+    sourceDocument: operations.length || productionStatus === 'NOT_MOUNTED' ? 'docs/backend-contracts/public-api-endpoints.md' : null,
+    backendStatus: backendMounted === true ? 'DOCUMENTED_DEPLOYED' : backendMounted === false || productionStatus === 'NOT_MOUNTED' ? 'NO_MATCHING_DEPLOYED_OPERATION' : 'NOT_APPLICABLE',
+    status: productionStatus, previousStatus: status, auth, activeRoleRequirement: auth,
+    ec2SmokeStatus: [...new Set(operations.map(operation => operation.ec2SmokeStatus))],
+    currentLiveVerification: [...new Set(operations.map(operation => operation.currentLiveVerification))],
+    database: operations.length ? 'Backend scoped operations' : 'No API data',
+    authVerified: false, contractTested: status !== 'BACKEND_ONLY' && operations.some(operation => operation.fixture),
     endToEndVerified: false, environmentReady: false, productionReady: false,
-    tests, blockers: blocker ? [blocker] : [], nextActions: next ? [next] : [], priority,
+    tests, blockers: [...new Set([blocker, ...operations.map(operation => operation.blocker)].filter(Boolean))],
+    backendDependencies: productionStatus === 'NOT_MOUNTED' || operations.some(operation => operation.productionStatus === 'MOUNTED_BLOCKED') ? blocker : '',
+    nextActions: next ? [next] : [], priority,
   })
 }
 
@@ -49,7 +70,7 @@ feature('forbidden', 'Access denied route', '/forbidden', 'src/app/App.tsx', 'VE
 feature('not-found', 'Public catch-all', '*', 'src/app/App.tsx', 'IMPLEMENTED_UNVERIFIED',
   { next: 'Verify hosted SPA fallback and unknown route behavior.' })
 feature('categories', 'Public catalogue list', '/categories', ui.public + 'CategoriesPage.tsx', 'IMPLEMENTED_UNVERIFIED',
-  { methods: ['catalogApi.categories'], blocker: 'Current API offline; UI uses first catalogue page', next: verify, tests: 'Historical public HTTP evidence and mock staff catalog; live public test blocked' })
+  { methods: ['catalogApi.categories'], blocker: 'The current EC2 category seed is empty.', next: 'Verify populated catalogue and category detail after approved seeding.', tests: 'Chrome loaded the live empty catalogue from EC2 and displayed the empty state.' })
 feature('category-detail', 'Public category detail', '/categories/:id', ui.public + 'CategoryPage.tsx', 'IMPLEMENTED_UNVERIFIED',
   { methods: ['catalogApi.category'], next: verify })
 feature('public-influencer', 'Public creator profile and portfolio', '/influencers/:id', ui.public + 'PublicInfluencerPage.tsx', 'IMPLEMENTED_UNVERIFIED',
@@ -60,13 +81,9 @@ feature('login', 'Login and active-role routing', '/login', ui.auth + 'LoginPage
   { methods: ['authApi.login', 'authApi.me', 'authApi.switchRole', 'authApi.logout', 'refreshOnce'], next: 'Verify public and MFA-authenticated login, refresh, role switch, logout, and denied paths against staging.', priority: 'P0', ...http })
 feature('staff-mfa', 'Staff MFA enrollment, challenge and recovery', '/login', ui.auth + 'LoginPage.tsx', 'BLOCKED_BY_CONFIGURATION',
   { methods: ['authApi.enrollmentStart', 'authApi.enrollmentConfirm', 'authApi.challengeVerify', 'authApi.recoveryRequest', 'authApi.recoveryApprove', 'authApi.mfaStatus', 'authApi.factorReplace'],
-    auth: 'Staff challenge or authorized staff', blocker: 'Current deployment encryption, issuer and enrolled staff accounts unverified; tracker reports local key setup', next: 'Verify enrollment, successful and denied challenges, single-use recovery, recent assurance and factor replacement.', priority: 'P0', tests: 'Isolated enrollment, invalid code and challenge completion to all four staff routes. Live MFA and recovery unverified.' })
-feature('preview', 'Explicit offline staff preview', '/preview; /preview/{super-admin,admin,team-member} (+ shared child routes)', 'src/features/preview/PreviewLayout.tsx', 'MOCK_ONLY',
-  { auth: 'Vite dev-only', blocker: 'Sample provider isolated from normal authenticated routes', tests: 'Production artifact check; no runtime fallback', priority: 'P3' })
-feature('onboarding-root', 'Standalone onboarding overview API', null, null, 'BACKEND_ONLY', { methods: ['onboardingApi.get'], auth: 'Bearer', next: 'Per-role checklist and progress are already wired. Confirm need for separate overview UI.' })
-
+    auth: 'Staff challenge or authorized staff', blocker: 'The deployed handoff does not specify the enrollment recovery-code response. Staff identities and a nonproduction API are needed for acceptance.', next: 'Confirm the response schema and verify enrollment, single-use recovery, recent assurance and factor replacement on an isolated backend.', priority: 'P0', tests: 'Synthetic enrollment and acknowledgment for all four staff roles, invalid-code retry, challenge routing, browser download and missing-code guidance.' })
 for (const [role, base] of Object.entries(rolePaths)) {
-  if (base.startsWith('/staff/')) continue
+  if (staffRoles.has(role)) continue
   const slug = role.toLowerCase().replaceAll('_', '-')
   const methods = ['notificationsApi.unreadCount', 'onboardingApi.progress']
   if (role === 'INDIVIDUAL') methods.push('individualApi.dashboard')
@@ -77,7 +94,7 @@ for (const [role, base] of Object.entries(rolePaths)) {
   })
   const profileMethods = role === 'INDIVIDUAL' ? ['individualApi.get', 'individualApi.create', 'individualApi.update']
     : role === 'INFLUENCER' ? ['influencerApi.get', 'influencerApi.create', 'influencerApi.update', 'catalogApi.categories',
-      ...endpoints.filter(endpoint => endpoint.clientFunction.startsWith('influencerApi.') && /categories|languages|pricing|availability|portfolio/i.test(endpoint.clientFunction) && !endpoint.clientFunction.includes('public')).map(endpoint => endpoint.clientFunction)] : []
+      ...endpoints.filter(endpoint => endpoint.clientFunction?.startsWith('influencerApi.') && /categories|languages|pricing|availability|portfolio/i.test(endpoint.clientFunction) && !endpoint.clientFunction.includes('public')).map(endpoint => endpoint.clientFunction)] : []
   feature(`${slug}-profile`, `${role} profile route`, base + '/profile', ui.dashboard + 'ProfilePage.tsx',
     profileMethods.length ? 'PARTIALLY_INTEGRATED' : 'NOT_APPLICABLE', {
       auth: role, methods: profileMethods, blocker: profileMethods.length ? 'Current live writes and response shapes unverified; creator portfolio uses HTTPS links.' : 'Route guard denies this role.',
@@ -87,24 +104,35 @@ for (const [role, base] of Object.entries(rolePaths)) {
   const organizationAccess = ['BRAND', 'BRAND_MANAGER', 'COMPANY'].includes(role)
   feature(`${slug}-organizations`, `${role} organizations route`, base + '/organizations', ui.dashboard + 'OrganizationsPage.tsx',
     organizationAccess ? 'PARTIALLY_INTEGRATED' : 'NOT_APPLICABLE', {
-      auth: role, methods: organizationAccess ? endpoints.filter(endpoint => endpoint.clientFunction.startsWith('organizationApi.')).map(endpoint => endpoint.clientFunction) : [],
-      blocker: organizationAccess ? 'Organization delivery historically blocked; server scope and transfer acceptance unverified.' : 'Route guard denies this role.',
+      auth: role, methods: organizationAccess ? endpoints.filter(endpoint => endpoint.clientFunction?.startsWith('organizationApi.') && (role !== 'BRAND_MANAGER' || endpoint.clientFunction !== 'organizationApi.create')).map(endpoint => endpoint.clientFunction) : [],
+      blocker: organizationAccess ? 'SES delivery unavailable on EC2. Server scope and transfer acceptance pending.' : 'Route guard denies this role.',
       next: organizationAccess ? 'Verify organization-specific object permissions and transfer lifecycle using test accounts.' : '',
     })
   feature(`${slug}-onboarding`, `${role} onboarding checklist`, base + '/onboarding', ui.dashboard + 'OnboardingPage.tsx', 'PARTIALLY_INTEGRATED', {
-    auth: role, methods: ['onboardingApi.role', 'onboardingApi.completeStep'],
+    auth: role, methods: ['onboardingApi.get', 'onboardingApi.role', 'onboardingApi.completeStep'],
     blocker: 'Backend evidence controls completion. Email/phone verification flows and manager profile setup are absent.',
     next: 'Verify role step policies and add missing fulfillment workflows.',
   })
+  feature(`${slug}-support`, `${role} customer support`, `${base}/support; ${base}/support/:ticketId`, ui.dashboard + 'SupportPage.tsx', 'PARTIALLY_INTEGRATED', {
+    auth: role, methods: ['supportApi.list', 'supportApi.create', 'supportApi.detail', 'supportApi.messages', 'supportApi.reply'],
+    tests: 'Browser fixture covers create, list, detail, message history, reply and conflict. EC2 account acceptance pending.',
+    next: 'Verify owner and cross-account access with authorized test identities.',
+  })
+  feature(`${slug}-verification`, `${role} verification history`, `${base}/verification; ${base}/verification/:verificationId`, ui.dashboard + 'VerificationPage.tsx', 'PARTIALLY_INTEGRATED', {
+    auth: role, methods: ['verificationApi.list', 'verificationApi.detail'],
+    tests: 'Browser fixture covers pagination, detail and the submission unavailable state.',
+    next: 'Verify real history and owner boundaries on an approved account.',
+  })
 }
 
-const notificationMethods = endpoints.filter(endpoint => endpoint.clientFunction.startsWith('notificationsApi.')).map(endpoint => endpoint.clientFunction)
+const notificationMethods = endpoints.filter(endpoint => endpoint.clientFunction?.startsWith('notificationsApi.')).map(endpoint => endpoint.clientFunction)
 const settingsMethods = endpoints.filter(endpoint => /^(sessionsApi|rolesApi|privacyApi)\./.test(endpoint.clientFunction)).map(endpoint => endpoint.clientFunction)
 for (const [role, base] of Object.entries(rolePaths)) {
-  feature(`${base.slice(1).replaceAll('/', '-')}-notifications`, `${role} notifications`, base + '/notifications', ui.dashboard + 'NotificationsPage.tsx', 'PARTIALLY_INTEGRATED',
+  const id = role.toLowerCase().replaceAll('_', '-')
+  feature(`${id}-account-notifications`, `${role} notifications`, base + '/notifications', ui.dashboard + 'NotificationsPage.tsx', 'PARTIALLY_INTEGRATED',
     { auth: role, methods: notificationMethods, tests: 'Controlled pagination, 403, and read-all count refresh; live writes unverified', next: verify })
-  feature(`${base.slice(1).replaceAll('/', '-')}-settings`, `${role} account settings`, base + '/settings', ui.dashboard + 'SettingsPage.tsx', 'PARTIALLY_INTEGRATED', {
-    auth: role, methods: base.startsWith('/staff/') ? [...settingsMethods, 'authApi.mfaStatus', 'authApi.factorReplace', 'authApi.recoveryApprove', 'authApi.reauthenticate'] : settingsMethods,
+  feature(`${id}-account-settings`, `${role} account settings`, base + '/settings', ui.dashboard + 'SettingsPage.tsx', 'PARTIALLY_INTEGRATED', {
+    auth: role, methods: staffRoles.has(role) ? [...settingsMethods, 'authApi.mfaStatus', 'authApi.factorReplace', 'authApi.reauthenticate', ...(role === 'SUPER_ADMIN' ? ['authApi.recoveryApprove'] : [])] : settingsMethods,
     blocker: 'Conditional session revocation and staff MFA unverified. Privacy is read-only.', next: verify, tests: accountTests, priority: 'P0',
   })
 }
@@ -164,13 +192,21 @@ for (const [id, title] of absent) {
   })
 }
 feature('org-invitation-delivery', 'Organization invitation delivery', '/dashboard/{brand,company,brand-manager}/organizations', ui.dashboard + 'OrganizationsPage.tsx', 'BLOCKED_BY_CONFIGURATION', {
-  auth: 'Authorized organization member; recipient authenticated to accept', methods: ['organizationApi.invite', 'organizationApi.revokeInvitation', 'organizationApi.acceptInvitation'],
-  blocker: 'Documented local DELIVERY_UNAVAILABLE. Production provider dispatch unverified.', next: 'Verify delivery, expiration, revocation and recipient binding using a mail sink.', priority: 'P1',
+  auth: 'Authorized organization member', methods: ['organizationApi.invite'],
+  blocker: 'EC2 returns DELIVERY_UNAVAILABLE until SES is configured.', next: 'Verify delivery, expiration, revocation and recipient binding using a mail sink.', priority: 'P1',
   tests: 'Isolated organization invitation payloads, delivery failure, acceptance and revocation. No email dispatch.',
 })
-feature('file-upload', 'Private uploads, scan and authorized downloads', null, null, 'BACKEND_ONLY', {
-  auth: 'Object-scoped backend policy', blocker: 'Later tracker reports eight nonproduction routes. Exact paths unavailable; ClamD and clean-release acceptance pending.',
+feature('file-upload', 'Private uploads, scan and authorized downloads', null, null, 'FRONTEND_ONLY', {
+  auth: 'Object-scoped backend policy', blocker: 'The eight routes reported in the December 11 tracker are nonproduction. EC2 excludes uploads and scanning.',
   next: 'Obtain current OpenAPI contract and verify quarantine and signed-download workflow before integrating.', priority: 'P1',
+})
+feature('verification-submission', 'Verification submission and resubmission', '/dashboard/{role}/verification', ui.dashboard + 'VerificationPage.tsx', 'BLOCKED_BY_CONFIGURATION', {
+  methods: ['POST /api/v1/verification', 'POST /api/v1/verification/:id/resubmit'],
+  auth: 'Authenticated owner; eligible request or organization scope', blocker: 'Requires authorized clean private files.',
+  next: 'Verify the production upload, quarantine and scan workflow before enabling forms.', priority: 'P2',
+})
+feature('hosted-deployment', 'Hosted frontend and cross-origin deployment', null, null, 'BLOCKED_BY_CONFIGURATION', {
+  blocker: 'Approved frontend origin and a deployment target are required.', next: 'Allow the exact hosted origin on EC2, publish dist and verify browser preflights.', priority: 'P0',
 })
 feature('payment-provider', 'Payment provider and webhook delivery', null, null, 'BLOCKED_BY_EXTERNAL_SERVICE', {
   auth: 'Verified server-to-server signatures', blocker: 'Conditional nonproduction webhook only documented. Settlement, ledger mapping, provider and finance configuration unverified.',
@@ -179,24 +215,29 @@ feature('payment-provider', 'Payment provider and webhook delivery', null, null,
 
 if (new Set(features.map(row => row.featureId)).size !== features.length) throw new Error('Duplicate feature ID.')
 const totals = features.reduce((counts, row) => ({ ...counts, [row.status]: (counts[row.status] ?? 0) + 1 }), {})
+const auditedRoutes = rows => new Set(rows.flatMap(row => (row.frontendRoute ?? '').split('; ')
+  .filter(path => path.startsWith('/') && !path.includes('{')))).size
+const routeCount = auditedRoutes(features)
+const connectedRouteCount = auditedRoutes(features.filter(row => row.frontendConnected))
 mkdirSync('docs/audit', { recursive: true })
 writeFileSync('docs/audit/api-readiness.json', JSON.stringify({
-  baselineDate: '2026-12-11', currentBackendSourceVerified: false, currentLiveBackendVerified: false,
+  baselineDate: '2026-12-11', deployedContractDate: '2026-12-17',
+  currentBackendSourceVerified: false, currentLiveBackendVerified: 'PUBLIC_READS_ONLY', productionReady: false,
   phase2: {
     stagingPreflight: 'BLOCKED_NO_APPROVED_ORIGIN',
     backendComparison: 'BLOCKED_NO_CURRENT_MOUNTED_ROUTER_OR_OPENAPI',
     evidence: 'PRODUCTION_API_READINESS.md#phase-2-integration-update',
   },
-  featureCount: features.length, totals, endpointInventory: '../api/API_INTEGRATION_MATRIX.json', features,
+  featureCount: features.length, routeCount, connectedRouteCount, totals, endpointInventory: '../api/API_INTEGRATION_MATRIX.json', features,
 }, null, 2) + '\n')
 
 const escape = value => String(value ?? '—').replaceAll('|', '\\|')
 const inline = value => value == null ? '—' : '`' + value + '`'
 const lines = features.map(row => [
-  row.featureName, inline(row.frontendRoute), row.componentPath ? `[${row.componentPath.split('/').at(-1)}](../../${row.componentPath})` : '—',
+  inline(row.featureId), row.featureName, inline(row.frontendRoute), row.componentPath ? `[${row.componentPath.split('/').at(-1)}](../../${row.componentPath})` : '—',
   row.endpoints.map(endpoint => inline(endpoint.consumer)).join('<br>') || '—',
   row.endpoints.map(endpoint => `${endpoint.method} ${inline(endpoint.path)}`).join('<br>') || '—',
-  row.backendStatus, row.auth, row.database, row.status, row.tests, row.blockers.join(' ') || '—', row.nextActions.join(' ') || '—', row.priority,
+  row.backendStatus, row.auth, row.status, row.ec2SmokeStatus.join(', ') || '?', row.currentLiveVerification.join(', ') || '?', row.frontendConnected ? 'Yes' : '?', row.tests, row.blockers.join(' ') || '—', row.nextActions.join(' ') || '—', row.priority,
 ].map(escape).join(' | '))
 const counts = Object.entries(totals).sort().map(([status, total]) => `| ${status} | ${total} |`).join('\n')
-writeFileSync('docs/audit/PROJECT_READINESS_MATRIX.md', `# Project readiness matrix\n\nGenerated by \`npm run audit:readiness\` from the frontend role/route catalogue, capability source, endpoint inventory, and audited interactions. Counts are feature records, including each configured staff module route, shared pages per role, guarded routes, and required capabilities with no page. Current backend source and live runtime were unavailable. A documented mount is historical, and production completeness is unverified throughout. VERIFIED_COMPLETE applies only to locally verified frontend behavior. NOT_APPLICABLE means a role's route is deliberately guarded. Data marked Backend requires server persistence where applicable. See the [production report](PRODUCTION_API_READINESS.md) for interaction and contract details, the [endpoint inventory](../api/API_INTEGRATION_MATRIX.md) for verification per operation, and the [backlog](REMAINING_WORK_BACKLOG.md) for missing workflow specifications.\n\n[Phase 2 evidence](PRODUCTION_API_READINESS.md#phase-2-integration-update) adds isolated authentication, session and organization membership invitation coverage. The staging preflight is blocked until an approved origin is supplied. Feature status counts are unchanged.\n\n**Records** · ${features.length}\n\n| Status | Count |\n|---|---:|\n${counts}\n\n| Module | Frontend route | Component | Service | Endpoint | Backend status | Auth requirement | Database | Functional status | Testing status | Blocker | Next action | Priority |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|\n${lines.map(line => '| ' + line + ' |').join('\n')}\n`)
+writeFileSync('docs/audit/PROJECT_READINESS_MATRIX.md', `# Project readiness matrix\n\nGenerated from the [December 17 deployed contract](../backend-contracts/public-api-endpoints.md), frontend routes and integration evidence. Recorded EC2 smoke results came from the backend handoff. This pass directly verified public reads and local CORS. See the [verification report](EC2_API_VERIFICATION.md), [operation inventory](../api/API_INTEGRATION_MATRIX.md), [machine-readable matrix](api-readiness.json), and [remaining work](REMAINING_WORK_BACKLOG.md).\n\nThe ${features.length} records cover ${routeCount} distinct public or role-specific application paths, including ${connectedRouteCount} with frontend API consumers. The path counts exclude redirect aliases, catch-alls and aggregate placeholders. A consumer link indicates a connection in code. See the evidence columns for live acceptance.\n\n| Status | Count |\n|---|---:|\n${counts}\n\n| ID | Feature | Frontend route | Component | Service | Endpoint | Production mount | Role or auth | Status | EC2 smoke | Current live evidence | Frontend connected | Testing evidence | Blocker | Next action | Priority |\n|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|\n${lines.map(line => '| ' + line + ' |').join('\n')}\n`)

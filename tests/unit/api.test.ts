@@ -24,6 +24,9 @@ describe('API safety boundaries', () => {
     }
     expect(resolveApiConfig('development', values).baseUrl).toBe('http://127.0.0.1:3111')
     expect(resolveApiConfig('staging', values).baseUrl).toBe('https://stage.example.test')
+    for (const baseUrl of ['http://13.210.128.182:5000', 'http://127.example.test']) {
+      expect(() => resolveApiConfig('development', { VITE_API_BASE_URL: baseUrl })).toThrow('must use HTTPS')
+    }
     expect(() => resolveApiConfig('production', values)).toThrow('VITE_PRODUCTION_API_BASE_URL')
     for (const baseUrl of ['https://127.0.0.1', 'http://api.example.test', 'https://api.example.test/api/v1',
       'https://user:secret@api.example.test', 'https://api.example.test?token=test']) {

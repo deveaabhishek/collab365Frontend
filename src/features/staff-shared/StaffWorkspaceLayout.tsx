@@ -11,7 +11,7 @@ import StaffSidebar from './StaffSidebar'
 import { errorMessage, record } from '../../lib/data'
 
 export default function StaffWorkspaceLayout() {
-  const { user, home: base, logout, preview } = useWorkspace()
+  const { user, home: base, logout } = useWorkspace()
   const { notificationsApi } = useWorkspaceApi()
   const { pathname } = useLocation()
   const role = isStaffRole(user?.activeRole) ? user.activeRole : undefined
@@ -48,7 +48,7 @@ export default function StaffWorkspaceLayout() {
       badges={{ 'notifications.unread': badge }}
       accountName={user?.displayName || user?.email || 'Account'}
       accountHref={settingsVisible ? destinationHref(base, settings) : undefined}
-      logoutLabel={preview ? 'Exit preview' : 'Sign out'}
+      logoutLabel="Sign out"
       onLogout={() => logout().catch(error => toast.error(errorMessage(error)))}
     >
       {menuButton => <>
@@ -70,7 +70,6 @@ export default function StaffWorkspaceLayout() {
           </Link>}
         </header>
         <main className="mx-auto w-full max-w-[1600px] px-5 py-7 lg:px-8 lg:py-9">
-          {preview?.controls}
           <Suspense fallback={<p role="status">Loading page…</p>}><Outlet /></Suspense>
         </main>
       </>}

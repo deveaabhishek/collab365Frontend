@@ -1,5 +1,37 @@
 # Remaining work backlog
 
+## December 17 production dependencies
+
+| Priority | Dependency | Acceptance required |
+|---|---|---|
+| P0 | Hosted frontend origin and authorized deployment workflow | Allow the exact HTTPS origin on EC2. Deploy a production-mode artifact, verify the SPA fallback and repeat public, JSON and Bearer CORS checks in the browser. |
+| P0 | Approved nonproduction API and independently provisioned identities | Verify public auth, concurrent refresh, role switching, logout and revoked sessions, staff MFA enrollment/recovery/replacement, bounded owner permissions and role-denied requests. |
+| P1 | Existing customer operations | Exercise Individual writes, notification mutations, onboarding prerequisite checks, Support ticket and message visibility, and Verification detail with authorized accounts. Verify Influencer and organization operations against real scoped records, including a second identity for denial cases. |
+| P1 | Seed data | Review and separately authorize category, industry and plan records. Verify empty catalogues and real selection IDs. |
+| P2 | File and review infrastructure | Mount scoped upload/download and configure private S3, quarantine, scanning and audited association. Verify rejected foreign/quarantined files and clean-file verification submission. Staff Verification and Support review require separate staff routes and permissions. |
+| P2 | Organization delivery | Configure SES and the delivery worker. Verify Editor/Viewer invitations, intended-email binding, expiry, revocation and delivery failures in a mail sandbox. |
+| P3 | Super Admin staff promotion | Add a scoped user directory, durable staff membership and pending assignments, allowed role/scope validation, recipient acceptance, and MFA before privilege activation. Record actor and target audits. Enforce suspension, revocation, session invalidation and last-Super-Admin protection with transactional approval and denial cases. |
+| P3 | Universal invitations | Define separate authorization and recipient flows for ADMIN, TEAM_MANAGER, TEAM_MEMBER, INFLUENCER, INFLUENCER_MANAGER, BRAND_MANAGER, BRAND, INDIVIDUAL and COMPANY. Persist lifecycle, expiry, single-use acceptance and audit. Verify staff assurance, recipient binding, resend/revoke and SES handling. |
+| P3 | Staff operations | Mount authorized teams, workload, tasks, reviews, support assignment and platform aggregates. Verify per-team and per-record denials before exposing actions. |
+| P4 | Marketplace provider and commercial workflows | Confirm mounted contracts and sandbox OAuth, commercial/finance authorization, Razorpay settlement, worker durability and Socket.IO session scope before connecting them. |
+
+The December 17 deployed reference adds customer Support and Verification reads. Their corresponding December 11 entries below are retained for historical scope and staff or infrastructure dependencies. [Current verification](EC2_API_VERIFICATION.md)
+
+## Staff contracts required before connecting the UI
+
+The EC2 inventory lists `/api/v1/super-admin`, `/api/v1/teams`, `/api/v1/support/staff`, `/api/v1/verification/staff`, and `/api/v1/uploads` as unmounted. The mounted account and organization APIs cover the authenticated identity and existing organization memberships. The operations below need their own published HTTP methods, paths and schemas from the backend owner.
+
+| Workflow and frontend | Required response and behavior | Acceptance before enabling |
+|---|---|---|
+| Super Admin All Users and user details at `/super-admin/modules/users` | Global list with server-side name/email search, public role and separate staff role, account and staff status, date filters, stable sort, page and total. Return ID, name, email, registration date, and permitted team/last-login fields. Provide a scoped detail operation and server-calculated counts. | Require an active, authorized Super Admin identity. Check pagination totals and deny all other staff and public roles. |
+| Super Admin provisioning, edits and suspension | Use invitation-based provisioning, an approved field allowlist, and explicit suspend, reactivate, deactivate, staff-revoke and session-revoke transitions. Accept an audit reason and apply last-active-Super-Admin protection atomically. | Verify recent MFA, conflict handling, lifecycle audit, session invalidation and retention. Test attempts to update protected fields and remove the last active Super Admin. |
+| Existing-user staff assignment and `/super-admin/invitations` | Model pending assignments separately from existing public memberships. Accept only Admin, Team Manager and Team Member for ordinary assignment. Validate team, department, manager and scope. Persist the intended recipient, expiry and delivery state. Provide list, resend, revoke, accept and decline operations. | Verify single-use acceptance bound to the intended recipient, replay and expiry rejection, unchanged public memberships, required MFA and provider-confirmed delivery in a mail sandbox. |
+| Admin and Team Manager workspace at `/admin` | Return assigned people, teams, influencers, tasks and reviews using server-calculated scope. Team Manager permissions must use `TEAM_MANAGER` and its own staff/team relationships. | Verify same-team access and cross-team denial for list, detail and mutations. Never send a global result to either role. |
+| Team Member operations at `/team-member/modules/:slug` | Return assigned influencer/task records only. Publish a staff-editable field schema, versioned drafts and explicit submit, correction and approval transitions with revision/audit history. | Verify assignment-based read and write access, stale revision conflicts, reviewer boundaries and creator publication/consent rules. Preserve influencer self-service ownership. |
+| MFA recovery download at `/login` | Publish the exact enrollment confirmation schema, including whether and when `data.recoveryCodes` is returned. Document recovery behavior when codes are absent. | Use separately provisioned nonproduction staff to verify successful enrollment, one-time code use and successful subsequent MFA challenge. The current UI download is verified with synthetic responses. |
+
+The sibling checkouts inspected contain frontend or proxy code. The deployed backend router, handlers, models and migration history were unavailable in this workspace. Backend changes and state-changing acceptance require an approved backend checkout, staging origin, and properly scoped test accounts.
+
 Estimates are relative planning sizes. S covers a bounded contract, M a workflow or several endpoints, and L a cross-domain integration. The backend column lists dependencies to verify or build. Current server handlers, database migrations, and role/scope policies could not be independently inspected. This inventory does not reserve new API URLs.
 
 | ID | Priority / size | Workflow and affected frontend | Backend and external dependency | Frontend work and acceptance tests |

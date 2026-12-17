@@ -10,7 +10,8 @@ export default defineConfig(({ mode, isPreview }) => ({
   },
   server: {
     host: 'localhost',
-    port: 5173,
+    port: 3000,
+    strictPort: true,
     allowedHosts: ['contamination-version-ceramic-broadcast.trycloudflare.com'],
   },
 }))

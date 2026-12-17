@@ -8,7 +8,7 @@ import { errorMessage, items, label, record } from '../../lib/data'
 import { PUBLIC_ROLES } from '../../constants/roles'
 
 export default function SettingsPage() {
-  const { clear, home, preview, user } = useWorkspace()
+  const { clear, home, user } = useWorkspace()
   const { sessionsApi, privacyApi, authApi, rolesApi } = useWorkspaceApi()
   const [selectedSession, setSelectedSession] = useState('')
   const [updatingSessions, setUpdatingSessions] = useState(false)
@@ -93,12 +93,12 @@ export default function SettingsPage() {
                   {typeof session.id === 'string' && (
                     <div className="flex gap-3">
                       <button type="button" disabled={updatingSessions} className="text-sm font-semibold text-violet-700" onClick={() => setSelectedSession(session.id as string)}>Details</button>
-                      {!preview && <button type="button" disabled={updatingSessions} className="text-sm font-semibold text-red-600" onClick={() => {
+                      <button type="button" disabled={updatingSessions} className="text-sm font-semibold text-red-600" onClick={() => {
                         if (typeof session.id === 'string' && window.confirm('Revoke this session?')) {
                           const id = session.id
                           run(() => sessionsApi.revoke(id), id === record(current.data).id, id)
                         }
-                      }}>Revoke</button>}
+                      }}>Revoke</button>
                     </div>
                   )}
                 </li>
@@ -108,7 +108,7 @@ export default function SettingsPage() {
             <p className="mt-3 text-slate-600">No session details returned.</p>
           )}
           {selectedSession && <div className="mt-4 rounded-xl bg-slate-50 p-4 text-sm">{sessionDetail.isLoading ? 'Loading session details…' : sessionDetail.isError ? 'Session details are unavailable.' : <><p>Role: {label(record(sessionDetail.data).activeRole)}</p><p>Created: {label(record(sessionDetail.data).createdAt)}</p><p>Expires: {label(record(sessionDetail.data).expiresAt)}</p></>}</div>}
-          {!preview && <div className="mt-5 flex flex-wrap gap-3">
+          <div className="mt-5 flex flex-wrap gap-3">
             <Button disabled={updatingSessions} onClick={() => run(sessionsApi.revokeOthers)}>
               Sign out other devices
             </Button>
@@ -122,7 +122,7 @@ export default function SettingsPage() {
             >
               Sign out everywhere
             </Button>
-          </div>}
+          </div>
         </Card>
         <Card>
           <h2 className="text-xl font-semibold">Privacy</h2>
@@ -153,7 +153,7 @@ export default function SettingsPage() {
         </Card>
         <Card><h2 className="text-xl font-semibold">Privacy consents</h2>{consents.isLoading ? <p className="mt-3">Loading consents…</p> : consents.isError ? <p className="mt-3 text-red-600">Consent records are unavailable.</p> : <p className="mt-3 text-sm text-slate-600">{items(consents.data).length} consent records on file.</p>}</Card>
       </div>
-      {isStaff && !preview && <Card className="mt-6"><h2 className="text-xl font-semibold">Staff MFA</h2><p className="mt-2 text-sm text-slate-600">Use a current authenticator or recovery code for sensitive changes.</p><div className="mt-4 grid gap-3 sm:grid-cols-2"><Input type="password" value={staffPassword} onChange={(event) => setStaffPassword(event.target.value)} placeholder="Current password" /><Input value={staffCode} onChange={(event) => setStaffCode(event.target.value)} placeholder="Authenticator or recovery code" autoComplete="one-time-code" /></div><div className="mt-5"><h3 className="font-semibold">Replace MFA factor</h3><p className="mt-1 text-sm text-slate-600">This signs out all sessions and starts enrollment of a new factor.</p><Button className="mt-3" disabled={!staffPassword || !staffCode} onClick={async () => { if (!window.confirm('Replace your MFA factor and sign out every session?')) return; try { const challenge = await authApi.factorReplace(staffPassword, staffCode); clear(challenge) } catch (error) { toast.error(errorMessage(error)) } }}>Replace factor</Button></div>{user?.activeRole === 'SUPER_ADMIN' && <div className="mt-7 border-t pt-5"><h3 className="font-semibold">Approve recovery request</h3><p className="mt-1 text-sm text-slate-600">Enter a recovery request ID provided through an approved channel. A request listing API is not available.</p><Input value={recoveryRequestId} onChange={(event) => setRecoveryRequestId(event.target.value)} placeholder="Recovery request ID" /><Button className="mt-3" disabled={!recoveryRequestId || !staffPassword || !staffCode} onClick={async () => { if (!window.confirm('Approve this MFA recovery request?')) return; try { await authApi.reauthenticate(staffPassword, staffCode); await authApi.recoveryApprove(recoveryRequestId); toast.success('Recovery request approved') } catch (error) { toast.error(errorMessage(error)) } }}>Approve request</Button></div>}</Card>}
+      {isStaff && <Card className="mt-6"><h2 className="text-xl font-semibold">Staff MFA</h2><p className="mt-2 text-sm text-slate-600">Use a current authenticator or recovery code for sensitive changes.</p><div className="mt-4 grid gap-3 sm:grid-cols-2"><Input type="password" value={staffPassword} onChange={(event) => setStaffPassword(event.target.value)} placeholder="Current password" /><Input value={staffCode} onChange={(event) => setStaffCode(event.target.value)} placeholder="Authenticator or recovery code" autoComplete="one-time-code" /></div><div className="mt-5"><h3 className="font-semibold">Replace MFA factor</h3><p className="mt-1 text-sm text-slate-600">This signs out all sessions and starts enrollment of a new factor.</p><Button className="mt-3" disabled={!staffPassword || !staffCode} onClick={async () => { if (!window.confirm('Replace your MFA factor and sign out every session?')) return; try { const challenge = await authApi.factorReplace(staffPassword, staffCode); clear(challenge) } catch (error) { toast.error(errorMessage(error)) } }}>Replace factor</Button></div>{user?.activeRole === 'SUPER_ADMIN' && <div className="mt-7 border-t pt-5"><h3 className="font-semibold">Approve recovery request</h3><p className="mt-1 text-sm text-slate-600">Enter a recovery request ID provided through an approved channel. A request listing API is not available.</p><Input value={recoveryRequestId} onChange={(event) => setRecoveryRequestId(event.target.value)} placeholder="Recovery request ID" /><Button className="mt-3" disabled={!recoveryRequestId || !staffPassword || !staffCode} onClick={async () => { if (!window.confirm('Approve this MFA recovery request?')) return; try { await authApi.reauthenticate(staffPassword, staffCode); await authApi.recoveryApprove(recoveryRequestId); toast.success('Recovery request approved') } catch (error) { toast.error(errorMessage(error)) } }}>Approve request</Button></div>}</Card>}
     </>
   )
 }

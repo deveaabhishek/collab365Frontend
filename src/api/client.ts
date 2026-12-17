@@ -20,6 +20,7 @@ api.interceptors.request.use((config: AuthenticatedRequest) => {
 })
 
 let refresh: { generation: number; promise: Promise<void> } | undefined
+let switchingRole: number | undefined
 let onSessionExpired: (() => void) | undefined
 export function setSessionExpiredHandler(handler: () => void) { onSessionExpired = handler }
 
@@ -43,6 +44,18 @@ function refreshSession(generation: number) {
   return promise
 }
 
+export async function withRoleSwitch(action: (generation: number) => Promise<void>) {
+  const generation = tokens.generation()
+  if (switchingRole === generation) throw new Error('A role switch is already in progress.')
+  switchingRole = generation
+  try {
+    if (refresh?.generation === generation) await refresh.promise
+    if (generation === tokens.generation()) await action(generation)
+  } finally {
+    if (switchingRole === generation) switchingRole = undefined
+  }
+}
+
 const safeMethods = new Set(['get', 'head', 'options'])
 
 api.interceptors.response.use(response => response, async (error: unknown) => {
@@ -53,6 +66,9 @@ api.interceptors.response.use(response => response, async (error: unknown) => {
   const bearer = original?.headers.get('Authorization')
   if (failure.status !== 401 || !original || !bearer || generation === undefined || generation !== tokens.generation()) {
     throw failure
+  }
+  if (switchingRole === generation && original.url !== path('/auth/switch-role')) {
+    throw new Error('Your role is changing. Try again after the switch.')
   }
 
   try {

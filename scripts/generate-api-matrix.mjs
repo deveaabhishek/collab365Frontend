@@ -2,6 +2,16 @@ import { readFileSync, writeFileSync, mkdirSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 
 const contract = readFileSync('docs/backend-contracts/frontend-api-endpoints.md', 'utf8')
+const deployedContract = 'docs/backend-contracts/public-api-endpoints.md'
+const normalizePath = path => path.replace(/:[\w]+/g, ':id')
+const deployedRoutes = new Map()
+for (const line of readFileSync(deployedContract, 'utf8').split(/\r?\n/)) {
+  const [, method, endpointCell, purpose, availability] = line.split('|').map(cell => cell.trim())
+  if (!/^(GET|POST|PATCH|PUT|DELETE)$/.test(method ?? '')) continue
+  for (const endpoint of endpointCell.replaceAll('`', '').split(', ')) {
+    deployedRoutes.set(`${method} ${normalizePath(endpoint)}`, { method, endpoint, purpose, availability })
+  }
+}
 const functions = {
   1: ['healthApi.health', 'healthApi.live', 'healthApi.ready'],
   2: ['catalogApi.categories', 'catalogApi.category', 'catalogApi.roles'],
@@ -16,7 +26,7 @@ const functions = {
 const appSources = ['pages', 'layouts', 'features'].flatMap(dir =>
   readdirSync(join('src', dir), { recursive: true })
     .map(file => `src/${dir}/${file.replaceAll('\\', '/')}`)
-    .filter(file => /\.tsx?$/.test(file) && !file.startsWith('src/features/preview/'))
+    .filter(file => /\.tsx?$/.test(file))
     .map(file => [file, readFileSync(file, 'utf8')]),
 )
 const authContract = 'tests/integration/auth.test.tsx'
@@ -30,7 +40,7 @@ const controlled = {
   'authApi.switchRole': authContract,
   'authApi.logout': authContract,
   'authApi.enrollmentStart': authContract,
-  'authApi.enrollmentConfirm': authContract,
+  'authApi.enrollmentConfirm': `${authContract}; tests/e2e/recovery-codes.spec.ts`,
   'authApi.challengeVerify': authContract,
   'sessionsApi.list': authContract,
   'sessionsApi.current': authContract,
@@ -51,6 +61,17 @@ const controlled = {
   'catalogApi.categories': 'tests/e2e/public.spec.ts and tests/e2e/super-admin.spec.ts',
   'catalogApi.roles': 'tests/e2e/public.spec.ts and tests/integration/auth.test.tsx',
 }
+const customerContract = 'tests/e2e/customer-services.spec.ts'
+for (const consumer of [...functions[6], ...functions[7]]) {
+  controlled[consumer] ??= authContract
+}
+const ec2Smoke = new Set([
+  'healthApi.health', 'healthApi.live', 'healthApi.ready', 'catalogApi.categories', 'catalogApi.roles',
+  'authApi.register', 'authApi.login', 'authApi.me', 'refreshOnce', 'authApi.logout', 'rolesApi.mine', 'rolesApi.active',
+  'individualApi.create', 'individualApi.get', 'individualApi.dashboard',
+  'notificationsApi.list', 'notificationsApi.unreadCount', 'onboardingApi.get', 'privacyApi.preferences', 'privacyApi.consents',
+  'supportApi.create', 'supportApi.list', 'supportApi.detail', 'supportApi.reply', 'verificationApi.list',
+])
 const live = new Set(['healthApi.health', 'healthApi.live', 'healthApi.ready', 'catalogApi.categories', 'catalogApi.roles'])
 const liveAuth = new Set(['authApi.login', 'authApi.logout', 'authApi.me', 'sessionsApi.current', 'rolesApi.mine', 'rolesApi.active', 'notificationsApi.list', 'onboardingApi.get', 'privacyApi.preferences', 'privacyApi.consents', 'organizationApi.list', 'individualApi.create', 'individualApi.get', 'individualApi.update', 'individualApi.dashboard', 'influencerApi.create', 'influencerApi.get', 'influencerApi.update', 'influencerApi.categories', 'influencerApi.setCategories', 'influencerApi.languages', 'influencerApi.setLanguages', 'influencerApi.pricing', 'influencerApi.setPricing', 'influencerApi.availability', 'influencerApi.setAvailability', 'influencerApi.dashboard', 'influencerApi.portfolio', 'influencerApi.addPortfolio'])
 const rows = []
@@ -104,9 +125,54 @@ for (const line of contract.split(/\r?\n/)) {
   })
 }
 if (rows.length !== 73) throw new Error(`Expected 73 operations, found ${rows.length}`)
+const operationKeys = new Set(rows.map(row => `${row.method} ${normalizePath(row.endpoint)}`))
+const additional = {
+  'POST /api/v1/support/tickets': 'supportApi.create',
+  'GET /api/v1/support/tickets': 'supportApi.list',
+  'GET /api/v1/support/tickets/:id': 'supportApi.detail',
+  'POST /api/v1/support/tickets/:id/messages': 'supportApi.reply',
+  'GET /api/v1/support/tickets/:id/messages': 'supportApi.messages',
+  'GET /api/v1/verification': 'verificationApi.list',
+  'GET /api/v1/verification/:id': 'verificationApi.detail',
+  'POST /api/v1/verification': null,
+  'POST /api/v1/verification/:id/resubmit': null,
+}
+for (const [key, route] of deployedRoutes) {
+  if (operationKeys.has(key)) continue
+  if (!Object.hasOwn(additional, key)) throw new Error(`Classify newly documented production operation ${key}`)
+  const clientFunction = additional[key]
+  const consumers = clientFunction ? appSources.filter(([, source]) => source.includes(clientFunction)).map(([file]) => file) : []
+  rows.push({
+    method: route.method, endpoint: route.endpoint, role: 'Authenticated', clientFunction, consumers,
+    uiConnected: consumers.length > 0, mountedBaseline: false, authentication: 'Bearer',
+    permissions: 'Authenticated owner scope', queryAndPath: route.method === 'GET' ? route.purpose : 'See deployed contract',
+    requestBody: route.method === 'POST' ? route.purpose : 'None',
+    response: 'JSON data envelope. See deployed contract.',
+    backendBlocker: clientFunction ? '' : 'Clean private files required. Production uploads and scanning are unavailable.',
+    testStatus: 'OUTSIDE_DECEMBER_11_BASELINE',
+    controlledTest: clientFunction ? customerContract : null, endToEndVerified: false,
+  })
+}
+for (const row of rows) {
+  const deployed = deployedRoutes.get(`${row.method} ${normalizePath(row.endpoint)}`)
+  row.sourceDocument = deployed ? deployedContract : 'docs/backend-contracts/frontend-api-endpoints.md'
+  row.backendMounted = Boolean(deployed)
+  row.ec2SmokeStatus = ec2Smoke.has(row.clientFunction) ? 'REPORTED_PASS' : row.endpoint.startsWith('/api/v1/sessions') && row.method === 'GET' ? 'AREA_READS_REPORTED' : 'NOT_INDIVIDUALLY_REPORTED'
+  row.currentLiveVerification = live.has(row.clientFunction) ? 'LIVE_VERIFIED' : 'PENDING'
+  if (row.clientFunction === 'organizationApi.invite') row.backendBlocker = 'EC2 SES delivery unavailable (503 DELIVERY_UNAVAILABLE).'
+  if (row.endpoint.includes('/mfa/')) row.backendBlocker = 'EC2 staff accounts require separate provisioning. Live acceptance pending.'
+  if (row.clientFunction === 'authApi.enrollmentConfirm') {
+    row.response = 'Reads the token pair and optional data.recoveryCodes. The deployed handoff does not specify the response schema. Tests use synthetic responses.'
+    row.backendBlocker = 'Verify the exact recovery-code response with separately provisioned staff in nonproduction.'
+  }
+  row.status = !deployed ? 'NOT_MOUNTED'
+    : !row.clientFunction || row.clientFunction === 'organizationApi.invite' ? 'MOUNTED_BLOCKED'
+      : live.has(row.clientFunction) ? 'LIVE_VERIFIED'
+        : row.uiConnected ? 'FRONTEND_CONNECTED_UNVERIFIED' : 'MOUNTED_NOT_E2E_VERIFIED'
+}
 mkdirSync('docs/api', { recursive: true })
 writeFileSync(join('docs', 'api', 'API_INTEGRATION_MATRIX.json'), JSON.stringify(rows, null, 2) + '\n')
-const header = '| Method and endpoint | Auth / scope | Request path and query | Request body | Frontend client and consumers | Verification | Environment blocker |\n|---|---|---|---|---|---|---|'
+const header = '| Method and endpoint | Auth / scope | Request path and query | Request body | Frontend client and consumers | Production status | Reported EC2 smoke | Fixture coverage | Blocker |\n|---|---|---|---|---|---|---|---|---|'
 const inlineCode = text => '`' + text + '`'
-const lines = rows.map(row => `| ${row.method} ${inlineCode(row.endpoint)} | ${row.authentication} / ${row.permissions} | ${row.queryAndPath} | ${row.requestBody} | ${inlineCode(row.clientFunction)} · ${row.consumers.map(inlineCode).join('<br>') || 'No application consumer'} | ${row.testStatus}${row.controlledTest ? ` · Controlled: ${row.controlledTest}` : ''} | ${row.backendBlocker || '—'} |`)
-writeFileSync(join('docs', 'api', 'API_INTEGRATION_MATRIX.md'), `# API endpoint inventory\n\nGenerated with \`npm run matrix\` from the [73-operation baseline](../backend-contracts/frontend-api-endpoints.md) and current frontend source. All rows were documented as mounted on 11 December 2026. Current mount, controllers, backend services, per-route database dependencies, exact response validators, and server error enums could not be verified. The [JSON inventory](API_INTEGRATION_MATRIX.json) represents these unknowns explicitly. Historical HTTP results and controlled browser/MSW coverage are separate from live acceptance.\n\nThe [later tracker](../backend-contracts/final-backend-completion-tracker.md) reports eight nonproduction upload routes without giving their exact paths. They have no frontend upload transport. The baseline also documents a conditional nonproduction server-to-server Razorpay webhook. Neither group is included in the 73 historical frontend operations.\n\n${header}\n${lines.join('\n')}\n`)
+const lines = rows.map(row => `| ${row.method} ${inlineCode(row.endpoint)} | ${row.authentication} / ${row.permissions} | ${row.queryAndPath} | ${row.requestBody} | ${row.clientFunction ? inlineCode(row.clientFunction) : '—'} · ${row.consumers.map(inlineCode).join('<br>') || 'No application consumer'} | ${row.status} | ${row.ec2SmokeStatus} | ${row.controlledTest || '—'} | ${row.backendBlocker || '—'} |`)
+writeFileSync(join('docs', 'api', 'API_INTEGRATION_MATRIX.md'), `# API endpoint inventory\n\nGenerated with \`npm run matrix\` from the [December 17 deployed route reference](../backend-contracts/public-api-endpoints.md), the [December 11 historical baseline](../backend-contracts/frontend-api-endpoints.md), and current frontend consumers. The [JSON inventory](API_INTEGRATION_MATRIX.json) retains historical evidence and records current public checks separately from the backend-reported EC2 smoke. See the [deployed verification report](../audit/EC2_API_VERIFICATION.md) for acceptance limits.\n\n${header}\n${lines.join('\n')}\n`)

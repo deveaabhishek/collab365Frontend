@@ -44,6 +44,7 @@ export default function OrganizationsPage() {
     }
   }
   const type = user?.activeRole === 'COMPANY' ? 'COMPANY' : 'BRAND'
+  const canCreate = user?.activeRole === 'BRAND' || user?.activeRole === 'COMPANY'
   return (
     <>
       <PageTitle
@@ -72,7 +73,7 @@ export default function OrganizationsPage() {
           ) : (
             <p className="mt-3 text-slate-600">No organizations available.</p>
           )}
-          <h3 className="mt-7 font-semibold">Create an organization</h3>
+          {canCreate && <><h3 className="mt-7 font-semibold">Create an organization</h3>
           <div className="mt-3 space-y-3">
             <Input
               value={name}
@@ -96,7 +97,7 @@ export default function OrganizationsPage() {
             >
               Create {type.toLowerCase()}
             </Button>
-          </div>
+          </div></>}
         </Card>
         <Card>
           <h2 className="text-xl font-semibold">Members and invitations</h2>
@@ -134,7 +135,7 @@ export default function OrganizationsPage() {
               <div className="mt-6 space-y-3">
                 <h3 className="font-semibold">Invite a member</h3>
                 <Notice>
-                  Invitation delivery may be temporarily unavailable.
+                  Invitation delivery on EC2 requires email provider configuration.
                 </Notice>
                 <Input
                   type="email"

@@ -1,10 +1,17 @@
 /* global process */
 import { readFileSync } from 'node:fs'
+import { URL } from 'node:url'
 import { chromium, expect } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 
 const vaultPath = process.env.IM365_TEST_VAULT
 if (!vaultPath) throw new Error('Set IM365_TEST_VAULT to an approved local test-account vault path')
+const frontend = new URL(process.env.IM365_TEST_FRONTEND_ORIGIN ?? 'http://localhost:3000')
+const api = new URL(process.env.IM365_TEST_LOCAL_API_ORIGIN ?? 'http://127.0.0.1:3000')
+const loopback = new Set(['localhost', '127.0.0.1', '[::1]'])
+if (!loopback.has(frontend.hostname) || !loopback.has(api.hostname) || frontend.origin === api.origin) {
+  throw new Error('Use distinct loopback frontend and backend origins with the local test vault.')
+}
 const vault = JSON.parse(readFileSync(vaultPath, 'utf8'))
 const browser = await chromium.launch()
 try {
@@ -13,7 +20,8 @@ try {
     if (!account) throw new Error(`${role} test account unavailable`)
     const context = await browser.newContext()
     const page = await context.newPage()
-    await page.goto('http://localhost:5173/login')
+    await page.route('**/api/v1/auth/login', route => new URL(route.request().url()).origin === api.origin ? route.continue() : route.abort())
+    await page.goto(new URL('/login', frontend).href)
     await page.getByLabel('Email').fill(account.email)
     await page.getByLabel('Password').fill(account.password)
     let loginResponse = page.waitForResponse((response) => response.url().endsWith('/api/v1/auth/login') && response.request().method() === 'POST')

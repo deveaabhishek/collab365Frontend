@@ -4,6 +4,7 @@ import { useQuery } from '@tanstack/react-query'
 import { hasOrganizations, hasProfile, useWorkspace } from '../../features/workspace/workspace'
 import { notificationsApi, onboardingApi, influencerApi, individualApi } from '../../api/endpoints'
 import { label, record } from '../../lib/data'
+import { Card } from '../../components/ui'
 
 export default function OverviewPage() {
   const { home, user } = useWorkspace()
@@ -19,6 +20,10 @@ export default function OverviewPage() {
 
   const percent = record(progress.data).percent
   const portfolioCount = record(dashboard.data).portfolioCount
+  const summary = record(dashboard.data)
+  const counts = Object.entries({ ...summary, ...record(summary.counts) }).filter(([key, value]) =>
+    (key.endsWith('Count') || Object.hasOwn(record(summary.counts), key)) &&
+    typeof value === 'number' && Number.isSafeInteger(value) && value >= 0)
   const unread = label(typeof notifications.data === 'number' ? notifications.data : record(notifications.data).count, '')
   const shortcuts = [
     ...(hasProfile(role) ? [{
@@ -59,6 +64,18 @@ export default function OverviewPage() {
           <p className="mt-3 text-violet-100">{user.email}</p>
         </div>
       </section>
+      {role === 'INDIVIDUAL' && <Card className="mt-6">
+        <h2 className="text-xl font-semibold">Profile activity</h2>
+        {dashboard.isPending ? <p role="status">Loading profile activity…</p>
+          : dashboard.isError ? <p role="alert">Profile activity is unavailable.</p>
+            : counts.length === 0 ? <p>No activity counts are available.</p>
+              : <dl className="mt-3 grid gap-3 sm:grid-cols-2">
+                {counts.map(([key, value]) => <div key={key}>
+                  <dt className="capitalize">{key.replace(/Count$/, '').replace(/([a-z])([A-Z])/g, '$1 $2').replaceAll('_', ' ')}</dt>
+                  <dd className="text-xl font-semibold">{label(value)}</dd>
+                </div>)}
+              </dl>}
+      </Card>}
       <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {shortcuts.map(({ href, title, description, icon: Icon }) => (
           <Link key={href} to={`${home}/${href}`} className="group rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:border-violet-300 hover:shadow-md focus-visible:outline-2 focus-visible:outline-violet-600">

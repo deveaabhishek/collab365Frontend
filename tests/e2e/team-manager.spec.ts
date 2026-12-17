@@ -25,14 +25,14 @@ async function mockTeamManagerApi(page: Page, challenge = false) {
 async function signIn(page: Page) {
   await page.goto('/login')
   await page.getByLabel('Email').fill('manager@example.test')
-  await page.getByLabel('Password').fill('mock-password')
+  await page.getByLabel('Password', { exact: true }).fill('mock-password')
   await page.getByRole('button', { name: 'Sign in' }).click()
 }
 
 test('Team Manager workspace shows pending teams and tasks without management requests', async ({ page }) => {
   const requests = await mockTeamManagerApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/team-manager$/)
+  await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { name: 'Team operations' })).toBeVisible()
   await expect(page.getByText('Admin workspace', { exact: true })).toBeVisible()
   const nav = page.getByRole('navigation', { name: 'Workspace sections' })
@@ -42,8 +42,7 @@ test('Team Manager workspace shows pending teams and tasks without management re
   await expect(page.getByRole('heading', { name: 'Authorized Team Manager API required' })).toBeVisible()
   await nav.getByRole('button', { name: 'Task Management' }).click()
   await nav.getByRole('link', { name: 'Task board', exact: true }).click()
-  await expect(page.getByRole('region', { name: 'Task board readiness' })).toBeVisible()
-  await expect(page.getByText('Task data unavailable.')).toHaveCount(5)
+  await expect(page.getByRole('heading', { name: 'Authorized Team Manager API required' })).toBeVisible()
   await nav.getByRole('button', { name: 'Overview' }).click()
   await page.getByRole('link', { name: 'My permissions' }).click()
   await expect(page.getByText('Team scope unavailable')).toBeVisible()
@@ -53,7 +52,7 @@ test('Team Manager workspace shows pending teams and tasks without management re
 test('Team Manager cannot open Admin workspace through client navigation', async ({ page }) => {
   await mockTeamManagerApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/team-manager$/)
+  await expect(page).toHaveURL(/\/admin$/)
   await page.evaluate(() => { history.pushState({}, '', '/staff/admin'); dispatchEvent(new PopStateEvent('popstate')) })
   await expect(page).toHaveURL(/\/forbidden$/)
 })
@@ -68,7 +67,7 @@ test('incomplete Team Manager MFA challenge remains on login', async ({ page }) 
 test('Team Manager dashboard fits supported widths and passes accessibility scan', async ({ page }, testInfo) => {
   await mockTeamManagerApi(page)
   await signIn(page)
-  await expect(page).toHaveURL(/\/staff\/team-manager$/)
+  await expect(page).toHaveURL(/\/admin$/)
   await expect(page.getByRole('heading', { name: 'Team operations' })).toBeVisible()
   for (const width of [320, 375, 390, 768, 1024, 1280, 1440, 1920]) {
     await page.setViewportSize({ width, height: 900 })

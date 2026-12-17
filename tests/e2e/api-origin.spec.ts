@@ -90,7 +90,7 @@ for (const originLabel of ['first origin', 'replacement origin']) {
       frontendOrigin = `http://127.0.0.1:${listenAddress.port}`
       await page.goto(`${frontendOrigin}/login`)
       await page.getByLabel('Email').fill(credentials.email)
-      await page.getByLabel('Password').fill(credentials.password)
+      await page.getByLabel('Password', { exact: true }).fill(credentials.password)
       await page.getByRole('button', { name: 'Sign in' }).click()
       await expect(page).toHaveURL(`${frontendOrigin}/dashboard/individual`)
       const main = page.getByRole('main')
@@ -100,7 +100,7 @@ for (const originLabel of ['first origin', 'replacement origin']) {
       await expect(page.getByText('No notifications on this page.')).toBeVisible()
       await page.goto(`${frontendOrigin}/login`)
       await page.getByLabel('Email').fill(credentials.email)
-      await page.getByLabel('Password').fill(credentials.password)
+      await page.getByLabel('Password', { exact: true }).fill(credentials.password)
       await page.getByRole('button', { name: 'Sign in' }).click()
       await main.getByRole('link', { name: /Personal profile/ }).click()
       await expect(page.getByText('Original test biography')).toBeVisible()

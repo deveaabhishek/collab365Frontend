@@ -4,18 +4,16 @@ React, TypeScript, Vite and Tailwind CSS frontend for the existing Influencer Mo
 
 ## Local setup
 
-Use Node.js 22.12 or newer. Copy `.env.example` to `.env.local` and set `VITE_API_BASE_URL` to the existing backend origin. The default is `http://127.0.0.1:3000`.
+Use Node.js 22.12 or newer. Copy `.env.example` to `.env.local` to use the shared test backend at `https://13-210-128-182.sslip.io`.
 
 ```sh
 npm install
 npm run dev
 ```
 
-Open `http://localhost:5173`. The backend must allow this origin through CORS. For a deployed site, use an externally reachable HTTPS API origin at build time.
+Open `http://localhost:3000/login` and sign in with an approved account provisioned on EC2. The browser calls the HTTPS API directly from the allowlisted localhost origin. Use an independent staging origin when one is available. A hosted production site needs its exact origin added to backend CORS.
 
-### Working while the API is offline
-
-Open [the local staff preview](http://localhost:5173/preview) or select **Open staff workspace preview** on the development sign-in page. Choose Team Member, Admin, or Super Admin. Sample edits stay in memory until you reload or leave that workspace. Use the regular sign-in page for live staff access when the API is available.
+Staff workspaces require sign-in with a provisioned account and any MFA challenge returned by the backend. Use the automated fixtures to run staff UI checks without a live account.
 
 ## Checks
 
@@ -33,8 +31,8 @@ Run `npx playwright install chromium` once before the browser test, or set `PLAY
 
 ## Scope and status
 
-The central client maps 73 operations from the [December 2026 endpoint baseline](docs/backend-contracts/frontend-api-endpoints.md). The [endpoint inventory](docs/api/API_INTEGRATION_MATRIX.md) distinguishes historical HTTP evidence, current frontend consumers, and controlled tests. See the [production readiness report](docs/audit/PRODUCTION_API_READINESS.md) for current verification and blockers.
+The [December 17 EC2 route reference](docs/backend-contracts/public-api-endpoints.md) governs deployed availability. The [endpoint inventory](docs/api/API_INTEGRATION_MATRIX.md) records current frontend consumers, reported EC2 smoke evidence and fixture coverage. See the [EC2 verification report](docs/audit/EC2_API_VERIFICATION.md) for verified requests and acceptance blockers.
 
-With explicit permission to use an approved local test-account vault, set `IM365_TEST_VAULT` to its path and run `npm run test:live` while the frontend and backend are running. This exercises individual and influencer login, profile display and logout without printing credentials.
+The local-vault browser check requires an isolated loopback backend and explicit permission to use that vault. Set `IM365_TEST_VAULT` to its path and `IM365_TEST_LOCAL_API_ORIGIN` to the same loopback origin as the frontend's `VITE_API_BASE_URL` before running `npm run test:live`.
 
 Tokens are kept in memory. A full page reload requires signing in again. This is deliberate until the backend offers a confirmed secure cookie session design.
