@@ -12,6 +12,7 @@ import { healthApi, influencerApi, organizationApi } from '../../src/api/endpoin
 import { store } from '../../src/store'
 import { clearUser } from '../../src/store/auth'
 import { apiConfig } from '../../src/config/env'
+import { PUBLIC_ROLES } from '../../src/constants/roles'
 
 const endpoint = (suffix: string) => apiConfig.baseUrl + path(suffix)
 const data = (value: unknown) => HttpResponse.json({ data: value })
@@ -280,13 +281,14 @@ it('submits public registration using only documented public roles without estab
   window.history.pushState({}, '', '/register?role=SUPER_ADMIN')
   render(<AppProviders><App /></AppProviders>)
   const user = userEvent.setup()
-  expect(await screen.findByRole('checkbox', { name: 'INDIVIDUAL' })).not.toBeChecked()
-  expect(screen.queryByRole('checkbox', { name: 'SUPER ADMIN' })).toBeNull()
+  expect(await screen.findByRole('radio', { name: 'INDIVIDUAL' })).not.toBeChecked()
+  expect(screen.queryByRole('radio', { name: 'SUPER ADMIN' })).toBeNull()
+  expect(screen.queryByRole('checkbox')).toBeNull()
   await user.type(screen.getByLabelText('Display name'), 'Registration Fixture')
   await user.type(screen.getByLabelText('Email'), 'register@example.test')
   const password = screen.getByLabelText('Password', { exact: true })
   await user.type(password, 'too-short')
-  await user.click(screen.getByRole('checkbox', { name: 'INDIVIDUAL' }))
+  await user.click(screen.getByRole('radio', { name: 'INDIVIDUAL' }))
   await user.click(screen.getByRole('button', { name: 'Show password' }))
   expect(password).toHaveAttribute('type', 'text')
   await user.click(screen.getByRole('button', { name: 'Create account' }))
@@ -304,6 +306,47 @@ it('submits public registration using only documented public roles without estab
     displayName: 'Registration Fixture', email: 'register@example.test', password: 'isolated-registration-password', roles: ['INDIVIDUAL'],
   }])
   expect(tokens.getAccess()).toBeNull()
+}, 20_000)
+
+it('lets signup select one role or submit the combined six-role choice', async () => {
+  const submissions: unknown[] = []
+  server.use(
+    http.get(endpoint('/roles/public'), () => data({ items: PUBLIC_ROLES.map(code => ({ code })) })),
+    http.post(endpoint('/auth/register'), async ({ request }) => {
+      submissions.push(await request.json())
+      return HttpResponse.json({ data: {} }, { status: 201 })
+    }),
+  )
+  window.history.pushState({}, '', '/register?role=BRAND')
+  render(<AppProviders><App /></AppProviders>)
+  const user = userEvent.setup()
+  const brand = await screen.findByRole('radio', { name: 'BRAND' })
+  const individual = screen.getByRole('radio', { name: 'INDIVIDUAL' })
+  const combined = screen.getByRole('checkbox', {
+    name: 'Brand, Brand Manager, Influencer, Influencer Manager, Company, Individual',
+  })
+
+  expect(brand).toBeChecked()
+  await user.click(individual)
+  expect(brand).not.toBeChecked()
+  expect(individual).toBeChecked()
+  await user.click(combined)
+  expect(individual).not.toBeChecked()
+  expect(combined).toBeChecked()
+  await user.click(brand)
+  expect(combined).not.toBeChecked()
+  await user.click(combined)
+  await user.click(combined)
+  expect(combined).not.toBeChecked()
+  expect(brand).not.toBeChecked()
+  await user.click(combined)
+
+  await user.type(screen.getByLabelText('Display name'), 'Registration Fixture')
+  await user.type(screen.getByLabelText('Email'), 'combined@example.test')
+  await user.type(screen.getByLabelText('Password', { exact: true }), 'isolated-registration-password')
+  await user.click(screen.getByRole('button', { name: 'Create account' }))
+  await screen.findByRole('heading', { name: 'Welcome back' })
+  expect(submissions).toEqual([expect.objectContaining({ roles: [...PUBLIC_ROLES] })])
 }, 20_000)
 
 it.each([
