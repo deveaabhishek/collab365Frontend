@@ -29,8 +29,8 @@ export type AdminModule = {
   priority: 'P0' | 'P1' | 'P2'
 }
 
-const userColumns = ['User ID', 'Display name', 'Email', 'Assigned roles', 'Account status', 'Registered']
-const userActions = ['Search', 'Filter', 'View details', 'Create', 'Edit', 'Suspend', 'Restore', 'Manage roles', 'Revoke sessions']
+const userColumns = ['Display name', 'Email', 'Account type', 'Assigned roles', 'Account status', 'Email verified', 'Registered']
+const userActions = ['Filter', 'View account']
 const businessColumns = ['ID', 'Name', 'Status', 'Created']
 const businessActions = ['Search', 'Filter', 'View details', 'Create', 'Edit']
 
@@ -41,19 +41,19 @@ function module<Slug extends string>(slug: Slug, title: string, group: string, d
 export const adminNavigation = [
   { group: 'Overview', items: [module('platform-activity', 'Platform activity', 'Overview', 'Platform-wide activity needs an authorized reporting API.', 'P1', ['Time', 'Event', 'Actor', 'Resource'], ['Filter', 'Export'])] },
   { group: 'User management', items: [
-    module('users', 'All users', 'User management', 'Browse public and staff accounts by role, type and status.', 'P0', userColumns, ['Filter']),
-    module('influencers', 'Influencers', 'User management', 'Cross-account influencer search and management need an admin contract.', 'P0', userColumns, userActions),
-    module('brands', 'Brands', 'User management', 'Brand account management needs an admin contract.', 'P0', userColumns, userActions),
-    module('companies', 'Companies', 'User management', 'Company account management needs an admin contract.', 'P0', userColumns, userActions),
-    module('influencer-managers', 'Influencer managers', 'User management', 'Manager directory and assignments need an admin contract.', 'P0', userColumns, userActions),
-    module('brand-managers', 'Brand managers', 'User management', 'Manager directory and brand assignments need an admin contract.', 'P0', userColumns, userActions),
-    module('individuals', 'Individuals', 'User management', 'Cross-account individual management needs an admin contract.', 'P0', userColumns, userActions),
-    module('organizations', 'Organizations', 'User management', 'Existing organization APIs are scoped to the current member; platform-wide management needs an admin contract.', 'P0', ['ID', 'Name', 'Type', 'Owner', 'Status'], userActions),
+    module('users', 'All users', 'User management', 'Browse public and staff accounts by role, type and status.', 'P0', userColumns, userActions),
+    module('influencers', 'Influencers', 'User management', 'Browse accounts assigned the Influencer role.', 'P0', userColumns, userActions),
+    module('brands', 'Brands', 'User management', 'Browse accounts assigned the Brand role.', 'P0', userColumns, userActions),
+    module('companies', 'Companies', 'User management', 'Browse accounts assigned the Company role.', 'P0', userColumns, userActions),
+    module('influencer-managers', 'Influencer managers', 'User management', 'Browse accounts assigned the Influencer Manager role.', 'P0', userColumns, userActions),
+    module('brand-managers', 'Brand managers', 'User management', 'Browse accounts assigned the Brand Manager role.', 'P0', userColumns, userActions),
+    module('individuals', 'Individuals', 'User management', 'Browse accounts assigned the Individual role.', 'P0', userColumns, userActions),
+    module('organizations', 'Organizations', 'User management', 'Existing organization APIs are scoped to the current member; platform-wide management needs an admin contract.', 'P0', ['ID', 'Name', 'Type', 'Owner', 'Status'], ['Search', 'Filter', 'View details', 'Create', 'Edit', 'Suspend', 'Restore', 'Manage roles', 'Revoke sessions']),
   ] },
   { group: 'Staff management', items: [
-    module('administrators', 'Administrators', 'Staff management', 'Staff listing, invitations and permissions require restricted admin endpoints.', 'P0', userColumns, userActions),
-    module('team-managers', 'Team managers', 'Staff management', 'Team manager listing and assignments require restricted admin endpoints.', 'P0', userColumns, userActions),
-    module('team-members', 'Team members', 'Staff management', 'Team member listing and assignments require restricted admin endpoints.', 'P0', userColumns, userActions),
+    module('administrators', 'Administrators', 'Staff management', 'Browse accounts assigned the Admin role.', 'P0', userColumns, userActions),
+    module('team-managers', 'Team managers', 'Staff management', 'Browse accounts assigned the Team Manager role.', 'P0', userColumns, userActions),
+    module('team-members', 'Team members', 'Staff management', 'Browse accounts assigned the Team Member role.', 'P0', userColumns, userActions),
     module('teams', 'Teams', 'Staff management', 'Internal team management APIs are not mounted.', 'P0', ['Team ID', 'Name', 'Manager', 'Members'], businessActions),
   ] },
   { group: 'Business management', items: [

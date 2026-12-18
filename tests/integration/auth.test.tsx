@@ -1,5 +1,6 @@
 import { afterAll, afterEach, beforeAll, expect, it, vi } from 'vitest'
-import { cleanup, render, screen, waitFor, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
+import { StrictMode } from 'react'
 import userEvent from '@testing-library/user-event'
 import { http, HttpResponse } from 'msw'
 import { setupServer } from 'msw/node'
@@ -10,7 +11,7 @@ import { enrollmentHandoff, tokens } from '../../src/api/token-manager'
 import { api, publicClient, path, withRoleSwitch } from '../../src/api/client'
 import { healthApi, influencerApi, organizationApi } from '../../src/api/endpoints'
 import { store } from '../../src/store'
-import { clearUser } from '../../src/store/auth'
+import { clearUser, setSessionPhase } from '../../src/store/auth'
 import { apiConfig } from '../../src/config/env'
 import { PUBLIC_ROLES } from '../../src/constants/roles'
 
@@ -66,6 +67,107 @@ async function signIn() {
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
   return user
 }
+
+it('holds the requested route while verifying the existing in-memory session and supports retry', async () => {
+  let finishCheck!: () => void
+  const pending = new Promise<void>(resolve => { finishCheck = resolve })
+  let checks = 0
+  server.use(http.get(endpoint('/me'), async ({ request }) => {
+    expect(request.headers.get('authorization')).toBe('Bearer test-access')
+    checks += 1
+    if (checks === 1) {
+      await pending
+      return new HttpResponse(null, { status: 503 })
+    }
+    return data({ id: 'user-1', activeRole: 'INDIVIDUAL', roles: ['INDIVIDUAL'] })
+  }))
+  store.dispatch(setSessionPhase('initializing'))
+  tokens.set({ accessToken: 'test-access', refreshToken: 'test-refresh' })
+  window.history.pushState({}, '', '/dashboard/individual/onboarding')
+  render(<StrictMode><AppProviders><App /></AppProviders></StrictMode>)
+  expect(screen.getByText('Checking your session…')).toBeInTheDocument()
+  expect(window.location.pathname).toBe('/dashboard/individual/onboarding')
+  await waitFor(() => expect(checks).toBe(1))
+  finishCheck()
+  await screen.findByRole('heading', { name: 'Session check unavailable' })
+  expect(tokens.getAccess()).toBe('test-access')
+  server.use(http.get(endpoint('/onboarding'), () => data([])))
+  await userEvent.click(screen.getByRole('button', { name: 'Retry session check' }))
+  await waitFor(() => expect(store.getState().auth.phase).toBe('authenticated'))
+  expect(checks).toBe(2)
+  expect(window.location.pathname).toBe('/dashboard/individual/onboarding')
+})
+
+it('coalesces overlapping login submits before the form can disable itself', async () => {
+  let finishLogin!: () => void
+  const pending = new Promise<void>(resolve => { finishLogin = resolve })
+  let logins = 0
+  server.use(http.post(endpoint('/auth/login'), async () => {
+    logins += 1
+    await pending
+    return data({ accessToken: 'test-access', refreshToken: 'test-refresh' })
+  }))
+  window.history.pushState({}, '', '/login')
+  render(<StrictMode><AppProviders><App /></AppProviders></StrictMode>)
+  const user = userEvent.setup()
+  await user.type(await screen.findByLabelText('Email', {}, { timeout: 10_000 }), 'test@example.test')
+  await user.type(screen.getByLabelText('Password'), 'valid-password')
+  const form = screen.getByRole('button', { name: 'Sign in' }).closest('form')!
+  fireEvent.submit(form)
+  fireEvent.submit(form)
+  await waitFor(() => expect(logins).toBe(1))
+  finishLogin()
+  await waitFor(() => expect(store.getState().auth.phase).toBe('authenticated'))
+  expect(logins).toBe(1)
+})
+
+it('blocks protected content and never repeats an ambiguously completed refresh', async () => {
+  await signIn()
+  await waitFor(() => expect(store.getState().auth.phase).toBe('authenticated'))
+  let attempts = 0
+  server.use(
+    http.get(endpoint('/me'), () => unauthorized()),
+    http.post(endpoint('/auth/refresh'), () => {
+      attempts += 1
+      return new HttpResponse(null, { status: 503 })
+    }),
+  )
+  await act(async () => {
+    await expect(api.get(path('/me'))).rejects.toMatchObject({ code: 'SESSION_REFRESH_UNCERTAIN' })
+  })
+  await screen.findByRole('heading', { name: 'Session check unavailable' })
+  await userEvent.click(screen.getByRole('button', { name: 'Retry session check' }))
+  expect(await screen.findByRole('heading', { name: 'Session check unavailable' })).toBeInTheDocument()
+  expect(attempts).toBe(1)
+  expect(tokens.getRefresh()).toBe('test-refresh')
+  expect(window.location.pathname).toBe('/dashboard/individual')
+})
+
+it('hides protected data immediately and reports an unconfirmed server logout', async () => {
+  const user = await signIn()
+  await waitFor(() => expect(store.getState().auth.phase).toBe('authenticated'))
+  let finishLogout!: () => void
+  const pending = new Promise<void>(resolve => { finishLogout = resolve })
+  let logouts = 0
+  server.use(http.post(endpoint('/auth/logout'), async ({ request }) => {
+    logouts += 1
+    expect(request.headers.get('authorization')).toBe('Bearer test-access')
+    await pending
+    return HttpResponse.error()
+  }))
+  queryClient.setQueryData(['organizations', 'INDIVIDUAL'], ['private fixture'])
+  queryClient.setQueryData(['public-roles'], ['INDIVIDUAL'])
+  await user.click(await screen.findByRole('button', { name: 'Sign out' }))
+  expect(await screen.findByText('Signing out…')).toBeInTheDocument()
+  expect(queryClient.getQueryData(['organizations', 'INDIVIDUAL'])).toBeUndefined()
+  expect(queryClient.getQueryData(['public-roles'])).toEqual(['INDIVIDUAL'])
+  finishLogout()
+  await screen.findByRole('heading', { name: 'Welcome back' })
+  expect(await screen.findByText('You were signed out here. Server revocation could not be confirmed.')).toBeInTheDocument()
+  expect(logouts).toBe(1)
+  expect(tokens.getAccess()).toBeNull()
+  expect(tokens.getRefresh()).toBeNull()
+})
 
 it('logs in, fetches /me, then opens the assigned role dashboard', async () => {
   window.history.pushState({}, '', '/login')
@@ -481,6 +583,8 @@ it('keeps the current session on a denied revocation and clears it only after it
   vi.spyOn(window, 'confirm').mockReturnValue(true)
   const user = await signIn()
   await user.click(await screen.findByRole('link', { name: 'Settings' }))
+  await screen.findByRole('heading', { name: 'Display name' })
+  expect(screen.getByText('Test User', { selector: 'p' })).toBeInTheDocument()
   const remote = (await screen.findByText('Other device')).closest('li')
   const current = (await screen.findByText('This device')).closest('li')
   if (!remote || !current) throw new Error('Session fixture entries are missing.')

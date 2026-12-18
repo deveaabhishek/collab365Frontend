@@ -171,15 +171,15 @@ for (const row of rows) {
         : row.uiConnected ? 'FRONTEND_CONNECTED_UNVERIFIED' : 'MOUNTED_NOT_E2E_VERIFIED'
 }
 rows.push({
-  method: 'GET', endpoint: '/api/v1/admin/users', role: 'Admin and Super Admin requested',
-  clientFunction: 'userDirectoryService.getUsers', consumers: ['src/pages/staff/UserDirectoryPage.tsx'], uiConnected: true, mountedBaseline: false, backendMounted: null,
-  authentication: 'Bearer session after staff MFA; deployed enforcement unverified', permissions: 'Global directory read for active ADMIN and SUPER_ADMIN is the product requirement. Deployed role grants and any recent-MFA requirement are unverified.',
-  queryAndPath: 'Confirmed optional query names: page, size, role, accountType, status. Filter values, page limits, text search and sorting unverified.', requestBody: 'None',
-  response: 'Envelope, fields, status enums, role representation, totals and profile associations unverified.',
-  sourceDocument: 'docs/audit/EC2_API_VERIFICATION.md', status: 'CONTRACT_UNVERIFIED',
-  ec2SmokeStatus: 'NO_AUTHENTICATED_GET', currentLiveVerification: 'HTTPS_CORS_PREFLIGHT_ONLY',
-  backendBlocker: 'Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access.',
-  controlledTest: 'tests/unit/user-directory-service.test.ts and tests/integration/user-directory.test.tsx (transport, MFA, scope and error states)', endToEndVerified: false,
+  method: 'GET', endpoint: '/api/v1/admin/users', role: 'Active Admin or Super Admin',
+  clientFunction: 'userDirectoryService.getUsers', consumers: ['src/pages/staff/UserDirectoryPage.tsx', 'src/features/user-directory/directory-queries.ts'], uiConnected: true, mountedBaseline: false, backendMounted: true,
+  authentication: 'Bearer session after required staff MFA', permissions: 'Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.',
+  queryAndPath: 'Optional page, size, assigned role, accountType (PUBLIC or STAFF), and status.', requestBody: 'None',
+  response: 'Owner-supplied sample with data.items, page, size, total and hasMore. Each account includes id, email, displayName, accountType, status, emailVerified, createdAt and roles.',
+  sourceDocument: 'docs/backend-contracts/frontend-api-endpoints.md', status: 'FRONTEND_CONNECTED_UNVERIFIED',
+  ec2SmokeStatus: 'NO_AUTHENTICATED_GET', currentLiveVerification: 'HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL',
+  backendBlocker: 'Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API.',
+  controlledTest: 'Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.', endToEndVerified: false,
 })
 mkdirSync('docs/api', { recursive: true })
 writeFileSync(join('docs', 'api', 'API_INTEGRATION_MATRIX.json'), JSON.stringify(rows, null, 2) + '\n')

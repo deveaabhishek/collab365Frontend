@@ -9,17 +9,16 @@
     "backendComparison": "BLOCKED_NO_CURRENT_MOUNTED_ROUTER_OR_OPENAPI",
     "evidence": "PRODUCTION_API_READINESS.md#phase-2-integration-update"
   },
-  "featureCount": 247,
-  "routeCount": 213,
-  "connectedRouteCount": 76,
+  "featureCount": 248,
+  "routeCount": 214,
+  "connectedRouteCount": 94,
   "totals": {
     "FIXTURE_VERIFIED_ONLY": 2,
     "IMPLEMENTED_UNVERIFIED": 1,
     "LIVE_VERIFIED": 5,
-    "FRONTEND_CONNECTED_UNVERIFIED": 62,
+    "FRONTEND_CONNECTED_UNVERIFIED": 82,
     "NOT_APPLICABLE": 7,
-    "NOT_MOUNTED": 164,
-    "CONTRACT_UNVERIFIED": 2,
+    "NOT_MOUNTED": 147,
     "MOUNTED_BLOCKED": 2,
     "CONFIGURATION_BLOCKED": 1,
     "EXTERNAL_DEPENDENCY_BLOCKED": 1
@@ -7475,7 +7474,15 @@
       "featureName": "SUPER_ADMIN · All users",
       "frontendRoute": "/super-admin/modules/users",
       "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
-      "servicePath": "src/api/endpoints.ts",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": null,
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after MFA and verified role",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
       "endpointMethod": "GET",
       "endpointPath": "/api/v1/admin/users",
       "endpoints": [
@@ -7483,45 +7490,44 @@
           "method": "GET",
           "path": "/api/v1/admin/users",
           "consumer": "userDirectoryService.getUsers",
-          "documentedMounted": null,
-          "sourceDocument": "docs/audit/EC2_API_VERIFICATION.md",
-          "productionStatus": "CONTRACT_UNVERIFIED",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
           "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
-          "currentLiveVerification": "HTTPS_CORS_PREFLIGHT_ONLY",
-          "authentication": "Bearer session after staff MFA; deployed enforcement unverified",
-          "permissions": "Global directory read for active ADMIN and SUPER_ADMIN is the product requirement. Deployed role grants and any recent-MFA requirement are unverified.",
-          "fixture": "tests/unit/user-directory-service.test.ts and tests/integration/user-directory.test.tsx (transport, MFA, scope and error states)",
-          "blocker": "Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access."
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
         }
       ],
-      "backendMounted": null,
+      "backendMounted": true,
       "frontendConnected": true,
-      "sourceDocument": "docs/audit/EC2_API_VERIFICATION.md",
-      "backendStatus": "MOUNT_UNVERIFIED",
-      "status": "CONTRACT_UNVERIFIED",
-      "previousStatus": "FRONTEND_ONLY",
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
       "ec2SmokeStatus": [
         "NO_AUTHENTICATED_GET"
       ],
       "currentLiveVerification": [
-        "HTTPS_CORS_PREFLIGHT_ONLY"
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
       ],
       "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "HTTPS transport and MFA fixtures exercise the first-page request, opaque responses, denial and retry. Live authenticated GET pending.",
+      "tests": "Role optional, account type optional. First page after MFA and verified role. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "The Super Admin directory requires a verified global read grant and user-list contract.",
-        "Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "The Super Admin directory requires a verified global read grant and user-list contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Verify the deployed response schema, filter values and grants with approved staff sessions before mapping records."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
       "priority": "P0"
     },
@@ -7529,211 +7535,373 @@
       "featureId": "super-admin-module-influencers",
       "featureName": "SUPER_ADMIN · Influencers",
       "frontendRoute": "/super-admin/modules/influencers",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "INFLUENCER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role INFLUENCER, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Cross-account influencer search and management need an admin contract."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Cross-account influencer search and management need an admin contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-brands",
       "featureName": "SUPER_ADMIN · Brands",
       "frontendRoute": "/super-admin/modules/brands",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "BRAND",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role BRAND, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Brand account management needs an admin contract."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Brand account management needs an admin contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-companies",
       "featureName": "SUPER_ADMIN · Companies",
       "frontendRoute": "/super-admin/modules/companies",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "COMPANY",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role COMPANY, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Company account management needs an admin contract."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Company account management needs an admin contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-influencer-managers",
       "featureName": "SUPER_ADMIN · Influencer managers",
       "frontendRoute": "/super-admin/modules/influencer-managers",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "INFLUENCER_MANAGER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role INFLUENCER_MANAGER, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Manager directory and assignments need an admin contract."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Manager directory and assignments need an admin contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-brand-managers",
       "featureName": "SUPER_ADMIN · Brand managers",
       "frontendRoute": "/super-admin/modules/brand-managers",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "BRAND_MANAGER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role BRAND_MANAGER, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Manager directory and brand assignments need an admin contract."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Manager directory and brand assignments need an admin contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-individuals",
       "featureName": "SUPER_ADMIN · Individuals",
       "frontendRoute": "/super-admin/modules/individuals",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "INDIVIDUAL",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role INDIVIDUAL, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Cross-account individual management needs an admin contract."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Cross-account individual management needs an admin contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-organizations",
@@ -7774,106 +7942,187 @@
       "featureId": "super-admin-module-administrators",
       "featureName": "SUPER_ADMIN · Administrators",
       "frontendRoute": "/super-admin/modules/administrators",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "ADMIN",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role ADMIN, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Staff listing, invitations and permissions require restricted admin endpoints."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Staff listing, invitations and permissions require restricted admin endpoints.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped staff management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-team-managers",
       "featureName": "SUPER_ADMIN · Team managers",
       "frontendRoute": "/super-admin/modules/team-managers",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "TEAM_MANAGER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role TEAM_MANAGER, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Team manager listing and assignments require restricted admin endpoints."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Team manager listing and assignments require restricted admin endpoints.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped staff management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-team-members",
       "featureName": "SUPER_ADMIN · Team members",
       "frontendRoute": "/super-admin/modules/team-members",
-      "componentPath": "src/pages/staff/super-admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "TEAM_MEMBER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "SUPER_ADMIN",
       "activeRoleRequirement": "SUPER_ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role TEAM_MEMBER, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Team member listing and assignments require restricted admin endpoints."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Team member listing and assignments require restricted admin endpoints.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped staff management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "super-admin-module-teams",
@@ -8999,7 +9248,15 @@
       "featureName": "ADMIN · All users",
       "frontendRoute": "/admin/modules/users",
       "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
-      "servicePath": "src/api/endpoints.ts",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": null,
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after MFA and verified role",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
       "endpointMethod": "GET",
       "endpointPath": "/api/v1/admin/users",
       "endpoints": [
@@ -9007,45 +9264,44 @@
           "method": "GET",
           "path": "/api/v1/admin/users",
           "consumer": "userDirectoryService.getUsers",
-          "documentedMounted": null,
-          "sourceDocument": "docs/audit/EC2_API_VERIFICATION.md",
-          "productionStatus": "CONTRACT_UNVERIFIED",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
           "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
-          "currentLiveVerification": "HTTPS_CORS_PREFLIGHT_ONLY",
-          "authentication": "Bearer session after staff MFA; deployed enforcement unverified",
-          "permissions": "Global directory read for active ADMIN and SUPER_ADMIN is the product requirement. Deployed role grants and any recent-MFA requirement are unverified.",
-          "fixture": "tests/unit/user-directory-service.test.ts and tests/integration/user-directory.test.tsx (transport, MFA, scope and error states)",
-          "blocker": "Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access."
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
         }
       ],
-      "backendMounted": null,
+      "backendMounted": true,
       "frontendConnected": true,
-      "sourceDocument": "docs/audit/EC2_API_VERIFICATION.md",
-      "backendStatus": "MOUNT_UNVERIFIED",
-      "status": "CONTRACT_UNVERIFIED",
-      "previousStatus": "FRONTEND_ONLY",
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
       "ec2SmokeStatus": [
         "NO_AUTHENTICATED_GET"
       ],
       "currentLiveVerification": [
-        "HTTPS_CORS_PREFLIGHT_ONLY"
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
       ],
       "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "HTTPS transport and MFA fixtures exercise the first-page request, opaque responses, denial and retry. Live authenticated GET pending.",
+      "tests": "Role optional, account type optional. First page after MFA and verified role. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "The Admin directory requires a verified global read grant and user-list contract.",
-        "Owner-confirmed request contract for non-deleted accounts. The deployed response and live role grants require approved test access."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "The Admin directory requires a verified global read grant and user-list contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Verify the deployed response schema, filter values and grants with approved staff sessions before mapping records."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
       "priority": "P0"
     },
@@ -9053,211 +9309,373 @@
       "featureId": "admin-module-influencers",
       "featureName": "ADMIN · Influencers",
       "frontendRoute": "/admin/modules/influencers",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "INFLUENCER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role INFLUENCER, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Influencer administration requires a scoped cross-account API."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Influencer administration requires a scoped cross-account API.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-brands",
       "featureName": "ADMIN · Brands",
       "frontendRoute": "/admin/modules/brands",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "BRAND",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role BRAND, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Brand administration requires a scoped cross-account API."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Brand administration requires a scoped cross-account API.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-companies",
       "featureName": "ADMIN · Companies",
       "frontendRoute": "/admin/modules/companies",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "COMPANY",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role COMPANY, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Company administration requires a scoped cross-account API."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Company administration requires a scoped cross-account API.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-influencer-managers",
       "featureName": "ADMIN · Influencer managers",
       "frontendRoute": "/admin/modules/influencer-managers",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "INFLUENCER_MANAGER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role INFLUENCER_MANAGER, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Manager assignments require an authorized Admin contract."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Manager assignments require an authorized Admin contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-brand-managers",
       "featureName": "ADMIN · Brand managers",
       "frontendRoute": "/admin/modules/brand-managers",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "BRAND_MANAGER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role BRAND_MANAGER, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Manager assignments require an authorized Admin contract."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Manager assignments require an authorized Admin contract.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-individuals",
       "featureName": "ADMIN · Individuals",
       "frontendRoute": "/admin/modules/individuals",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "INDIVIDUAL",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "First page after All Users succeeds and browser yields",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role INDIVIDUAL, account type optional. First page after All Users succeeds and browser yields. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Individual account administration requires a scoped cross-account API."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Individual account administration requires a scoped cross-account API.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped user management contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-organizations",
@@ -9330,74 +9748,190 @@
       "priority": "P1"
     },
     {
-      "featureId": "admin-module-team-managers",
-      "featureName": "ADMIN · Team managers",
-      "frontendRoute": "/admin/modules/team-managers",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "featureId": "admin-module-administrators",
+      "featureName": "ADMIN · Administrators",
+      "frontendRoute": "/admin/modules/administrators",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "ADMIN",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "On demand",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role ADMIN, account type optional. On demand. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Manager assignments need a mounted staff API."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Manager assignments need a mounted staff API.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped team operations contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
+    },
+    {
+      "featureId": "admin-module-team-managers",
+      "featureName": "ADMIN · Team managers",
+      "frontendRoute": "/admin/modules/team-managers",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "TEAM_MANAGER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "On demand",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
+      "auth": "ADMIN",
+      "activeRoleRequirement": "ADMIN",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
+      "authVerified": false,
+      "contractTested": true,
+      "endToEndVerified": false,
+      "environmentReady": false,
+      "productionReady": false,
+      "tests": "Role TEAM_MANAGER, account type optional. On demand. Session-scoped query cache. Directory contract and permission fixtures.",
+      "blockers": [
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+      ],
+      "backendDependencies": "",
+      "nextActions": [
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
+      ],
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-team-members",
       "featureName": "ADMIN · Team members",
       "frontendRoute": "/admin/modules/team-members",
-      "componentPath": "src/pages/staff/admin/AdminModulePage.tsx",
-      "servicePath": null,
-      "endpointMethod": null,
-      "endpointPath": null,
-      "endpoints": [],
-      "backendMounted": null,
-      "frontendConnected": false,
-      "sourceDocument": "docs/backend-contracts/public-api-endpoints.md",
-      "backendStatus": "NO_MATCHING_DEPLOYED_OPERATION",
-      "status": "NOT_MOUNTED",
-      "previousStatus": "FRONTEND_ONLY",
+      "componentPath": "src/pages/staff/UserDirectoryPage.tsx",
+      "servicePath": "src/features/user-directory/user-directory-service.ts",
+      "directory": {
+        "roleFilter": "TEAM_MEMBER",
+        "accountTypeFilter": null,
+        "queryKey": "[endpoint, session generation, account ID, active role, filters]",
+        "prefetch": "On demand",
+        "liveVerification": "Pending approved staff session",
+        "profileDetails": "Separate authorized API required"
+      },
+      "endpointMethod": "GET",
+      "endpointPath": "/api/v1/admin/users",
+      "endpoints": [
+        {
+          "method": "GET",
+          "path": "/api/v1/admin/users",
+          "consumer": "userDirectoryService.getUsers",
+          "documentedMounted": true,
+          "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+          "productionStatus": "FRONTEND_CONNECTED_UNVERIFIED",
+          "ec2SmokeStatus": "NO_AUTHENTICATED_GET",
+          "currentLiveVerification": "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL",
+          "authentication": "Bearer session after required staff MFA",
+          "permissions": "Read access for active ADMIN and SUPER_ADMIN, scoped by backend authorization.",
+          "fixture": "Directory service, MFA, permission, pagination, cache and category fixtures. See the EC2 verification report for live evidence.",
+          "blocker": "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
+        }
+      ],
+      "backendMounted": true,
+      "frontendConnected": true,
+      "sourceDocument": "docs/backend-contracts/frontend-api-endpoints.md",
+      "backendStatus": "DOCUMENTED_DEPLOYED",
+      "status": "FRONTEND_CONNECTED_UNVERIFIED",
+      "previousStatus": "IMPLEMENTED_UNVERIFIED",
       "auth": "ADMIN",
       "activeRoleRequirement": "ADMIN",
-      "ec2SmokeStatus": [],
-      "currentLiveVerification": [],
-      "database": "No API data",
+      "ec2SmokeStatus": [
+        "NO_AUTHENTICATED_GET"
+      ],
+      "currentLiveVerification": [
+        "HTTPS_CORS_AND_UNAUTHENTICATED_DENIAL"
+      ],
+      "database": "Backend scoped operations",
       "authVerified": false,
-      "contractTested": false,
+      "contractTested": true,
       "endToEndVerified": false,
       "environmentReady": false,
       "productionReady": false,
-      "tests": "Navigation inventory coverage. Representative browser screens only.",
+      "tests": "Role TEAM_MEMBER, account type optional. On demand. Session-scoped query cache. Directory contract and permission fixtures.",
       "blockers": [
-        "Member assignments need a mounted staff API."
+        "Owner confirmed the route and sample. Live role grants, combined filters and page limits require approved staff sessions. Private profile details require a separate API."
       ],
-      "backendDependencies": "Member assignments need a mounted staff API.",
+      "backendDependencies": "",
       "nextActions": [
-        "Define scoped team operations contract and wire authorized actions."
+        "Verify combined filters, pagination, result scope and permissions with both approved staff roles."
       ],
-      "priority": "P1"
+      "priority": "P0"
     },
     {
       "featureId": "admin-module-tasks",

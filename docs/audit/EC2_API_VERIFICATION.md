@@ -8,9 +8,10 @@
 |---|---|---|
 | `GET /health/ready` | `200`, JSON content type | HTTPS API readiness |
 | `OPTIONS /api/v1/admin/users` from `http://localhost:3000`, requesting `GET` and `Authorization` | `204`; exact localhost origin, `GET` and `Authorization` allowed | CORS only. A shared CORS handler can return this response for an unmounted route. |
-| `GET /api/v1/admin/users` | Awaiting authorized test access | Mount status, private response, record count, pagination, search, sort, filters, role grants and recent MFA requirements are unverified. |
+| `GET /api/v1/admin/users?page=1&size=20` without a session | `401` | HTTPS unauthenticated denial. The follow-up preflight returned `204` and allowed the localhost origin and Authorization header. |
+| Authenticated `GET /api/v1/admin/users` | Owner supplied a successful sample. Independent live test pending. | Verify active Admin and Super Admin grants, combined filters, and page limits using approved staff sessions. |
 
-The December 17 production inventory does not list this GET. The owner subsequently confirmed a Bearer-authenticated listing of non-deleted accounts with optional `page`, `size`, `role`, `accountType`, and `status` query parameters. The deployed router and response schema were unavailable, and this pass sent no private GET, credentials, or mutation. The plain HTTP endpoint was not used. [Production readiness](PRODUCTION_API_READINESS.md#user-directory-and-privileged-workflows) · [Endpoint inventory](../api/API_INTEGRATION_MATRIX.md)
+The owner supplied the request contract and a successful response with `data.items`, `page`, `size`, `total`, and `hasMore`. Each account has an ID, email, display name, account type, status, email-verification flag, creation timestamp, and its complete roles array. Synthetic fixtures exercise this shape over HTTPS, including role and account-type filters, errors and pagination. The live follow-up used no credentials. [Mounted contract supplement](../backend-contracts/frontend-api-endpoints.md#deployed-user-directory-supplement) · [Endpoint inventory](../api/API_INTEGRATION_MATRIX.md)
 
 ## Staff workspace and MFA follow-up
 

@@ -29,8 +29,8 @@ export type AdminModule = {
   actions: readonly string[]
 }
 
-const userColumns = ['User ID', 'Display name', 'Email', 'Role', 'Status']
-const userActions = ['Search', 'Filter', 'View details', 'Edit', 'Suspend', 'Restore']
+const userColumns = ['Display name', 'Email', 'Account type', 'Assigned roles', 'Account status', 'Email verified', 'Registered']
+const userActions = ['Filter', 'View account']
 const workColumns = ['ID', 'Name', 'Status', 'Updated']
 const workActions = ['Search', 'Filter', 'View details', 'Update']
 
@@ -40,19 +40,20 @@ function module<Slug extends string>(slug: Slug, title: string, group: string, d
 
 export const adminNavigation = [
   { group: 'User management', items: [
-    module('users', 'All users', 'User management', 'Browse public and staff accounts by role, type and status.', userColumns, ['Filter']),
-    module('influencers', 'Influencers', 'User management', 'Influencer administration requires a scoped cross-account API.', userColumns, userActions),
-    module('brands', 'Brands', 'User management', 'Brand administration requires a scoped cross-account API.', userColumns, userActions),
-    module('companies', 'Companies', 'User management', 'Company administration requires a scoped cross-account API.', userColumns, userActions),
-    module('influencer-managers', 'Influencer managers', 'User management', 'Manager assignments require an authorized Admin contract.', userColumns, userActions),
-    module('brand-managers', 'Brand managers', 'User management', 'Manager assignments require an authorized Admin contract.', userColumns, userActions),
-    module('individuals', 'Individuals', 'User management', 'Individual account administration requires a scoped cross-account API.', userColumns, userActions),
-    module('organizations', 'Organizations', 'User management', 'Existing organization APIs are member scoped; Admin oversight needs a separate contract.', ['ID', 'Name', 'Owner', 'Status'], userActions),
+    module('users', 'All users', 'User management', 'Browse public and staff accounts by role, type and status.', userColumns, userActions),
+    module('influencers', 'Influencers', 'User management', 'Browse accounts assigned the Influencer role.', userColumns, userActions),
+    module('brands', 'Brands', 'User management', 'Browse accounts assigned the Brand role.', userColumns, userActions),
+    module('companies', 'Companies', 'User management', 'Browse accounts assigned the Company role.', userColumns, userActions),
+    module('influencer-managers', 'Influencer managers', 'User management', 'Browse accounts assigned the Influencer Manager role.', userColumns, userActions),
+    module('brand-managers', 'Brand managers', 'User management', 'Browse accounts assigned the Brand Manager role.', userColumns, userActions),
+    module('individuals', 'Individuals', 'User management', 'Browse accounts assigned the Individual role.', userColumns, userActions),
+    module('organizations', 'Organizations', 'User management', 'Existing organization APIs are member scoped; Admin oversight needs a separate contract.', ['ID', 'Name', 'Owner', 'Status'], ['Search', 'Filter', 'View details', 'Edit', 'Suspend', 'Restore']),
   ] },
   { group: 'Team operations', items: [
     module('teams', 'Teams', 'Team operations', 'Team visibility must be restricted to confirmed Admin scope.'),
-    module('team-managers', 'Team managers', 'Team operations', 'Manager assignments need a mounted staff API.', userColumns, userActions),
-    module('team-members', 'Team members', 'Team operations', 'Member assignments need a mounted staff API.', userColumns, userActions),
+    module('administrators', 'Administrators', 'Team operations', 'Browse accounts assigned the Admin role.', userColumns, userActions),
+    module('team-managers', 'Team managers', 'Team operations', 'Browse accounts assigned the Team Manager role.', userColumns, userActions),
+    module('team-members', 'Team members', 'Team operations', 'Browse accounts assigned the Team Member role.', userColumns, userActions),
     module('tasks', 'Tasks', 'Team operations', 'Task creation and assignment need a mounted, scoped API.'),
     module('task-reviews', 'Task reviews', 'Team operations', 'Submission review needs a mounted, audited API.'),
   ] },

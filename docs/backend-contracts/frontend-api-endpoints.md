@@ -2,6 +2,8 @@
 
 Verified against the routers mounted by `src/routes/index.ts` and `src/routes/v1.routes.ts` on 11 December 2026. This lists **73 distinct mounted method/path combinations**. A mounted route can still require a role, resource permission, recent authentication, or optional service configuration. It does not mean every workflow has passed full end-to-end acceptance.
 
+The owner subsequently supplied the deployed read-only user directory contract documented below. The count above describes the December 11 baseline.
+
 **Local base URL:** `http://127.0.0.1:3000`. Replace it with the configured API origin in other environments. Paths below already include `/api/v1` where needed.
 
 **Request conventions:** Send `Content-Type: application/json` for JSON bodies. Routes marked **Bearer** need `Authorization: Bearer <accessToken>`. `None` means send no request body. UUID path parameters must be valid UUIDs. Successful responses generally use `{ "data": ... }`; 204 responses have no body. Errors generally contain an `error` code and may include `requestId`. Do not put access or refresh tokens in URL query strings.
@@ -46,6 +48,12 @@ The public role codes are `INFLUENCER`, `BRAND`, `COMPANY`, `INFLUENCER_MANAGER`
 | POST | `/api/v1/auth/mfa/factor/replace` | Bearer; MFA-verified staff | None | `{"password":"your-password","code":"123456"}`; code may instead be a recovery code |
 
 Registration accepts 1–6 **unique public roles**; it cannot create a staff account. Login returns `data.accessToken` and `data.refreshToken` for a completed public session. Refresh rotates the refresh token. Role switching returns a new access token and invalidates the old access context; replace the token used by the frontend. Staff MFA routes are mounted, but the current local environment lacks `ENCRYPTION_KEY_BASE64`, so staff MFA operations are not locally usable until it is configured.
+
+### Deployed user directory supplement
+
+The owner confirmed `GET /api/v1/admin/users` over HTTPS. This read-only endpoint lists authorized, non-deleted accounts using a Bearer session for active Admin or Super Admin after required MFA. Optional query parameters are `page`, `size`, `role`, `accountType`, and `status`. The `role` filter uses assigned role codes. The supplied account types are `PUBLIC` and `STAFF`.
+
+The supplied response has `data.items`, `data.page`, `data.size`, `data.total`, and `data.hasMore`. Each item includes `id`, `email`, `displayName`, `accountType`, `status`, `emailVerified`, `createdAt`, and `roles`. Live acceptance with approved staff sessions remains pending. See the [EC2 directory evidence](../audit/EC2_API_VERIFICATION.md#owner-supplied-user-directory).
 
 ## 4. Sessions and assigned roles (8)
 

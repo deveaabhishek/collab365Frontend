@@ -73,7 +73,7 @@ test('customer support and verification use the signed-in account and keep unava
   await expect(page.getByRole('textbox', { name: 'Reply', exact: true })).toHaveValue(reply)
   expect(replies).toBe(1)
   await page.getByRole('button', { name: 'Send reply' }).click()
-  await expect(page.getByText(reply)).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: reply })).toBeVisible()
 
   await page.getByRole('link', { name: 'Verification', exact: true }).click()
   await expect(page.getByText(/New submissions and resubmissions are unavailable/)).toBeVisible()

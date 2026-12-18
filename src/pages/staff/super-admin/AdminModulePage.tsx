@@ -5,39 +5,8 @@ import { Link, useParams } from 'react-router-dom'
 import StaffBackendPending from '../../../features/staff-shared/StaffBackendPending'
 import { Card } from '../../../components/ui'
 import { getAdminModule } from '../../../features/super-admin/capabilities'
-import { userDirectoryService } from '../../../features/user-directory/user-directory-service'
 import { superAdminService } from '../../../features/super-admin/super-admin-service'
 import { authApi } from '../../../api/endpoints'
-
-const accountRoles: Record<string, string> = {
-  influencers: 'INFLUENCER', brands: 'BRAND', companies: 'COMPANY',
-  'influencer-managers': 'INFLUENCER_MANAGER', 'brand-managers': 'BRAND_MANAGER',
-  individuals: 'INDIVIDUAL', administrators: 'ADMIN',
-  'team-managers': 'TEAM_MANAGER', 'team-members': 'TEAM_MEMBER',
-}
-
-function AccountDirectory({ role }: { role: string }) {
-  const [page, setPage] = useState(1)
-  const [draft, setDraft] = useState('')
-  const [search, setSearch] = useState('')
-  const query = useQuery({ queryKey: ['super-admin-directory', role, page, search],
-    queryFn: ({ signal }) => userDirectoryService.getUsers({ role, page, size: 20, search: search || undefined }, signal), retry: false })
-  return <Card className="!bg-white"><form className="mb-4 flex flex-wrap gap-2" onSubmit={event => { event.preventDefault(); setPage(1); setSearch(draft.trim()) }}>
-    <label>Search name or email <input className="ml-2 rounded border p-2" value={draft} onChange={event => setDraft(event.target.value)} minLength={2} maxLength={120} /></label>
-    <button type="submit">Search</button></form>{query.isPending ? <p role="status">Loading accounts...</p> : query.isError ?
-    <p role="alert">Accounts could not be loaded. <button type="button" onClick={() => void query.refetch()}>Retry</button></p> : <>
-      <p className="mb-3 text-sm">{query.data.total} accounts</p>
-      <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr>
-        <th className="p-2">Name</th><th className="p-2">Email</th><th className="p-2">Status</th><th className="p-2">Registered</th>
-      </tr></thead><tbody>{query.data.items.map(account => <tr key={account.id} className="border-t">
-        <td className="p-2">{account.displayName}</td><td className="p-2">{account.email}</td>
-        <td className="p-2">{account.status}</td><td className="p-2">{new Date(account.createdAt).toLocaleDateString()}</td>
-      </tr>)}</tbody></table></div>
-      {query.data.items.length === 0 && <p>No accounts found.</p>}
-      <div className="mt-4 flex items-center gap-3"><button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>Previous</button>
-        <span>Page {page}</span><button type="button" disabled={!query.data.hasMore} onClick={() => setPage(page + 1)}>Next</button></div>
-    </>}</Card>
-}
 
 function GeneralSettings() {
   const query = useQuery({ queryKey: ['super-admin-platform-settings'], queryFn: ({ signal }) => superAdminService.settings(signal), retry: false })
@@ -90,7 +59,7 @@ export default function AdminModulePage() {
   const module = getAdminModule(slug)
   if (!module) return <Card><h2 className="text-xl font-bold">Module unavailable</h2><Link className="mt-4 inline-block text-[#592e9d] underline" to={home}>Return to dashboard</Link></Card>
   return <div className="space-y-6"><div><p className="text-xs font-bold uppercase tracking-[.15em] text-[#735d82]">{module.group} · {module.priority}</p><h2 className="mt-2 text-3xl font-bold tracking-tight">{module.title}</h2><p className="mt-2 max-w-3xl text-[#66576f]">{module.description}</p></div>
-    {accountRoles[slug] ? <AccountDirectory key={slug} role={accountRoles[slug]} /> : slug === 'general-settings' ? <GeneralSettings /> :
+    {slug === 'general-settings' ? <GeneralSettings /> :
       <StaffBackendPending workspace="admin" description="This deployment has no authorized Super Admin service for this module." />}
   </div>
 }

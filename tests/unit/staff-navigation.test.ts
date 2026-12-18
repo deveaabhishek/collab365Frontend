@@ -3,6 +3,7 @@ import { STAFF_ROLES } from '../../src/constants/roles'
 import { activeNavigationPath, resolveNavigation, staffWorkspaceLabels } from '../../src/features/staff-shared/navigation'
 import type { ResolvedNavigationNode } from '../../src/features/staff-shared/navigation-model'
 import { staffDestinations } from '../../src/features/staff-shared/staff-routes'
+import { directoryCategories } from '../../src/features/user-directory/directory-categories'
 
 function leaves(nodes: readonly ResolvedNavigationNode[]): ResolvedNavigationNode[] {
   return nodes.flatMap((node) => node.children ? leaves(node.children) : [node])
@@ -11,9 +12,11 @@ function leaves(nodes: readonly ResolvedNavigationNode[]): ResolvedNavigationNod
 describe('shared staff sidebar', () => {
   it('marks the Admin and Super Admin user directory as available for the active role', () => {
     for (const role of ['ADMIN', 'SUPER_ADMIN'] as const) {
-      const directory = staffDestinations[role].find(destination => destination.id === `${role === 'ADMIN' ? 'admin' : 'super-admin'}.users`)
-      expect(directory?.availability).toBe('documented')
-      expect(directory?.path).toBe('modules/users')
+      for (const category of Object.keys(directoryCategories)) {
+        const directory = staffDestinations[role].find(destination => destination.path === `modules/${category}`)
+        expect(directory?.availability).toBe('documented')
+        expect(directory?.requiredRole).toBe(role)
+      }
     }
   })
   it.each(STAFF_ROLES)('lists every approved route exactly once for %s', (role) => {
