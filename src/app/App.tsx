@@ -1,12 +1,13 @@
 import { useEffect, Suspense, lazy } from 'react'
 import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom'
 import type { ReactNode } from 'react'
-import { setSessionExpiredHandler } from '../api/client'
+import { installSessionLifecycle } from '../features/auth/session-lifecycle'
 import { useAuth } from '../features/auth/useAuth'
 import { AuthGuard, RoleGuard } from '../guards/RouteGuards'
 import { rolePath, PUBLIC_ROLES } from '../constants/roles'
 import { hasOrganizations, hasProfile, useWorkspace } from '../features/workspace/workspace'
 import { staffPaths, type StaffRole } from '../features/staff-shared/staff-routes'
+import { directoryCategories } from '../features/user-directory/directory-categories'
 import StaffWorkspaceLayout from '../features/staff-shared/StaffWorkspaceLayout'
 import PublicLayout from '../layouts/PublicLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
@@ -79,10 +80,14 @@ function workspaceRoutes() {
   </>
 }
 
+const directoryRoutes = (Object.keys(directoryCategories) as Array<keyof typeof directoryCategories>).map(category => (
+  <Route key={category} path={`modules/${category}`} element={<UserDirectoryPage key={category} category={category} />} />
+))
+
 const staffPages = {
   SUPER_ADMIN: <>
     <Route index element={<SuperAdminDashboardPage />} />
-    <Route path={staffPaths.userDirectory} element={<UserDirectoryPage />} />
+    {directoryRoutes}
     <Route path={staffPaths.module} element={<AdminModulePage />} />
     <Route path={staffPaths.roles} element={<SuperAdminRolesPage />} />
     <Route path={staffPaths.invitations} element={<InvitationsPage />} />
@@ -91,7 +96,7 @@ const staffPages = {
   </>,
   ADMIN: <>
     <Route index element={<AdminDashboardPage />} />
-    <Route path={staffPaths.userDirectory} element={<UserDirectoryPage />} />
+    {directoryRoutes}
     <Route path={staffPaths.activity} element={<AdminActivityPage />} />
     <Route path={staffPaths.permissions} element={<AdminPermissionsPage />} />
     <Route path={staffPaths.module} element={<AdminWorkspaceModulePage />} />
@@ -137,8 +142,7 @@ function LegacyStaffRoute({ role }: { role: StaffRole }) {
 }
 
 export default function App() {
-  const { clear } = useAuth()
-  useEffect(() => setSessionExpiredHandler(clear), [clear])
+  useEffect(installSessionLifecycle, [])
   return (
     <Suspense
       fallback={

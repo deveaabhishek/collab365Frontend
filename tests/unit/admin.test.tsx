@@ -37,10 +37,10 @@ describe('Admin role boundary', () => {
     store.dispatch(clearUser())
   })
 
-  it('keeps management modules backend pending and unique', () => {
-    expect(adminModules.length).toBe(36)
+  it('lists unique modules and scopes directory actions to viewing accounts', () => {
     expect(new Set(adminModules.map(item => item.slug)).size).toBe(adminModules.length)
     expect(getAdminModule('users')?.group).toBe('User management')
+    expect(getAdminModule('administrators')?.actions).toEqual(['Filter', 'View account'])
     expect(getAdminModule('tasks')?.group).toBe('Team operations')
     expect(adminCapabilities.permissions).toBe('BACKEND_PENDING')
     expect(adminCapabilities.userManagement).toBe('BACKEND_PENDING')

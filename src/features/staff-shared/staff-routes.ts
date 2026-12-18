@@ -3,6 +3,7 @@ import { adminModules, visibleAdminNavigation } from '../admin/capabilities'
 import { adminModules as superAdminModules } from '../super-admin/capabilities'
 import { teamManagerModules } from '../team-manager/capabilities'
 import { teamMemberModules, visibleTeamMemberNavigation } from '../team-member/capabilities'
+import { directoryCategories, isDirectoryStaff } from '../user-directory/directory-categories'
 
 export type StaffRole = (typeof STAFF_ROLES)[number]
 export type BadgeKey = 'notifications.unread'
@@ -18,7 +19,6 @@ export const staffPaths = {
   health: 'health',
   notifications: 'notifications',
   settings: 'settings',
-  userDirectory: 'modules/users',
   module: 'modules/:slug',
 } as const
 
@@ -83,13 +83,13 @@ function fixedDestinations<Role extends StaffRole>(role: Role) {
 }
 
 function moduleDestinations<Role extends StaffRole>(role: Role, modules: readonly { slug: StaffPage<Role>; title: string }[], visible?: ReadonlySet<StaffPage<Role>>) {
-  const superAdminDirectory = new Set(['users', 'influencers', 'brands', 'companies', 'influencer-managers', 'brand-managers', 'individuals', 'administrators', 'team-managers', 'team-members', 'general-settings'])
   return modules.map((module): StaffDestination => ({
     id: `${routePrefix[role]}.${module.slug}` as StaffRouteId,
     path: `modules/${module.slug}`,
     label: module.title,
     requiredRole: role,
-    availability: (module.slug === 'users' && role === 'ADMIN') || (role === 'SUPER_ADMIN' && superAdminDirectory.has(module.slug)) ? 'documented' : 'backend-pending',
+    availability: (isDirectoryStaff(role) && Object.hasOwn(directoryCategories, module.slug)) ||
+      (role === 'SUPER_ADMIN' && module.slug === 'general-settings') ? 'documented' : 'backend-pending',
     menuVisible: visible?.has(module.slug) ?? true,
   }))
 }

@@ -16,7 +16,7 @@ const ui = {
 }
 
 function feature(featureId, featureName, frontendRoute, componentPath, status, options = {}) {
-  const { methods = [], auth = 'Public', blocker = '', next = '', priority = 'P1', tests = 'Not individually exercised in this audit', authorizedElsewhere = false } = options
+  const { methods = [], auth = 'Public', blocker = '', next = '', priority = 'P1', tests = 'Not individually exercised in this audit', authorizedElsewhere = false, directory } = options
   const operations = methods.map(id => {
     const operation = api.get(id)
     if (!operation) throw new Error(`Unknown API mapping: ${id}`)
@@ -41,7 +41,8 @@ function feature(featureId, featureName, frontendRoute, componentPath, status, o
           : ['FRONTEND_ONLY', 'MISSING'].includes(status) && blocker ? 'NOT_MOUNTED' : status
   features.push({
     featureId, featureName, frontendRoute, componentPath,
-    servicePath: frontendConnected ? 'src/api/endpoints.ts' : null,
+    servicePath: directory ? 'src/features/user-directory/user-directory-service.ts' : frontendConnected ? 'src/api/endpoints.ts' : null,
+    ...(directory ? { directory } : {}),
     endpointMethod: operations.length === 1 ? operations[0].method : null,
     endpointPath: operations.length === 1 ? operations[0].path : null,
     endpoints: operations, backendMounted, frontendConnected,
@@ -144,6 +145,9 @@ const staff = {
   TEAM_MANAGER: ['team-manager', 'ModulePage', [['activity', 'MyActivityPage'], ['permissions', 'MyPermissionsPage']]],
   TEAM_MEMBER: ['team-member', 'ModulePage', [['today', 'TodayPage'], ['activity', 'MyActivityPage'], ['permissions', 'MyPermissionsPage']]],
 }
+const directoryRoles = new Map([...read('src/features/user-directory/directory-categories.ts')
+  .matchAll(/^ {2}'?([a-z-]+)'?: \{ title: '[^']+'(?:, role: '([A-Z_]+)')? \},$/gm)]
+  .map(([, slug, role]) => [slug, role ?? null]))
 for (const [role, [folder, detailPage, fixed]] of Object.entries(staff)) {
   const base = rolePaths[role]
   feature(`${folder}-dashboard`, `${role} dashboard`, base, ui.staff + folder + '/DashboardPage.tsx', 'PARTIALLY_INTEGRATED', {
@@ -165,11 +169,19 @@ for (const [role, [folder, detailPage, fixed]] of Object.entries(staff)) {
   }
   const source = read(`src/features/${folder}/capabilities.ts`)
   for (const [, slug, title, group, description] of source.matchAll(/module\('([^']+)', '([^']+)', '([^']+)', '([^']+)'/g)) {
-    if (slug === 'users' && (role === 'SUPER_ADMIN' || role === 'ADMIN')) {
-      feature(`${folder}-module-users`, `${role} · ${title}`, `${base}/modules/users`, ui.staff + 'UserDirectoryPage.tsx', 'FRONTEND_ONLY', {
-        auth: role, methods: ['userDirectoryService.getUsers'], blocker: description, priority: 'P0',
-        tests: 'HTTPS transport and MFA fixtures exercise the first-page request, opaque responses, denial and retry. Live authenticated GET pending.',
-        next: 'Verify the deployed response schema, filter values and grants with approved staff sessions before mapping records.',
+    if (directoryRoles.has(slug) && (role === 'SUPER_ADMIN' || role === 'ADMIN')) {
+      const roleFilter = directoryRoles.get(slug)
+      const prefetch = !roleFilter ? 'First page after MFA and verified role'
+        : role === 'ADMIN' && ['ADMIN', 'TEAM_MANAGER', 'TEAM_MEMBER'].includes(roleFilter) ? 'On demand'
+          : 'First page after All Users succeeds and browser yields'
+      feature(`${folder}-module-${slug}`, `${role} · ${title}`, `${base}/modules/${slug}`, ui.staff + 'UserDirectoryPage.tsx', 'IMPLEMENTED_UNVERIFIED', {
+        auth: role, methods: ['userDirectoryService.getUsers'], priority: 'P0',
+        directory: {
+          roleFilter, accountTypeFilter: null, queryKey: '[endpoint, session generation, account ID, active role, filters]',
+          prefetch, liveVerification: 'Pending approved staff session', profileDetails: 'Separate authorized API required',
+        },
+        tests: `Role ${roleFilter ?? 'optional'}, account type optional. ${prefetch}. Session-scoped query cache. Directory contract and permission fixtures.`,
+        next: 'Verify combined filters, pagination, result scope and permissions with both approved staff roles.',
       })
       continue
     }

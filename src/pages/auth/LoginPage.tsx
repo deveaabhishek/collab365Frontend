@@ -8,6 +8,7 @@ import { toast } from 'sonner'
 import { authApi, type Credentials, type LoginResult } from '../../api/endpoints'
 import { enrollmentHandoff } from '../../api/token-manager'
 import { useAuth } from '../../features/auth/useAuth'
+import { setMfaPending } from '../../features/auth/session-lifecycle'
 import { RecoveryCodesStep } from '../../features/auth/RecoveryCodesStep'
 import { Button, Card, Input, PageTitle } from '../../components/ui'
 import { PasswordInput } from '../../components/PasswordInput'
@@ -16,8 +17,16 @@ import { errorMessage } from '../../lib/data'
 const schema = z.object({ email: z.email().max(320), password: z.string().min(1).max(128) })
 type Values = z.infer<typeof schema>
 
+let authRequestPending = false
+
+function beginAuthRequest() {
+  if (authRequestPending) return false
+  authRequestPending = true
+  return true
+}
+
 export default function LoginPage() {
-  const { establish } = useAuth()
+  const { establish, phase, retrySignIn, clear } = useAuth()
   const [challenge, setChallenge] = useState<LoginResult | null>(enrollmentHandoff.read)
   const [enrollment, setEnrollment] = useState<{ credentials: Credentials; codes: string[] } | null>(null)
   const [provisioningUri, setProvisioningUri] = useState('')
@@ -25,6 +34,7 @@ export default function LoginPage() {
   const [code, setCode] = useState('')
   const [busy, setBusy] = useState(false)
   useEffect(() => { enrollmentHandoff.set(null) }, [])
+  useEffect(() => { setMfaPending(Boolean(challenge || enrollment)) }, [challenge, enrollment])
   const {
     register,
     handleSubmit,
@@ -40,6 +50,8 @@ export default function LoginPage() {
   }, [provisioningUri])
 
   async function login(values: Values) {
+    if (!beginAuthRequest()) return
+    setBusy(true)
     try {
       const result = await authApi.login(values)
       if (result.next) {
@@ -51,11 +63,14 @@ export default function LoginPage() {
       await establish(result)
     } catch (error) {
       toast.error(errorMessage(error))
+    } finally {
+      authRequestPending = false
+      setBusy(false)
     }
   }
 
   async function startEnrollment() {
-    if (!challenge?.challengeToken) return
+    if (!challenge?.challengeToken || !beginAuthRequest()) return
     setBusy(true)
     try {
       const result = await authApi.enrollmentStart(challenge.challengeToken)
@@ -63,12 +78,13 @@ export default function LoginPage() {
     } catch (error) {
       toast.error(errorMessage(error))
     } finally {
+      authRequestPending = false
       setBusy(false)
     }
   }
 
   async function verify() {
-    if (!challenge?.challengeToken) return
+    if (!challenge?.challengeToken || !beginAuthRequest()) return
     setBusy(true)
     try {
       const result =
@@ -91,12 +107,13 @@ export default function LoginPage() {
     } catch (error) {
       toast.error(errorMessage(error))
     } finally {
+      authRequestPending = false
       setBusy(false)
     }
   }
 
   async function requestRecovery() {
-    if (!challenge?.challengeToken) return
+    if (!challenge?.challengeToken || !beginAuthRequest()) return
     setBusy(true)
     try {
       await authApi.recoveryRequest(challenge.challengeToken)
@@ -104,12 +121,13 @@ export default function LoginPage() {
     } catch (error) {
       toast.error(errorMessage(error))
     } finally {
+      authRequestPending = false
       setBusy(false)
     }
   }
 
   async function continueAfterEnrollment() {
-    if (!enrollment || busy) return
+    if (!enrollment || !beginAuthRequest()) return
     setBusy(true)
     try {
       await establish(enrollment.credentials)
@@ -117,10 +135,40 @@ export default function LoginPage() {
     } catch (error) {
       toast.error(errorMessage(error))
     } finally {
+      authRequestPending = false
       setBusy(false)
     }
   }
 
+  if (phase === 'session-error') return (
+    <main className="mx-auto max-w-md py-20">
+      <Card>
+        <PageTitle title="Session check unavailable" description="Try again to check your session, or sign in again." />
+        <div className="flex flex-wrap gap-4">
+          <Button disabled={busy} onClick={async () => {
+            if (!beginAuthRequest()) return
+            setBusy(true)
+            try { await retrySignIn() } catch (error) { toast.error(errorMessage(error)) }
+            finally { authRequestPending = false; setBusy(false) }
+          }}>Retry session check</Button>
+          <button type="button" disabled={busy} className="font-semibold text-violet-700" onClick={() => {
+            setChallenge(null)
+            setEnrollment(null)
+            setCode('')
+            setQrImage('')
+            setProvisioningUri('')
+            clear()
+          }}>Sign in again</button>
+        </div>
+      </Card>
+    </main>
+  )
+
+  if (phase === 'signing-out' || phase === 'initializing') {
+    return <main className="mx-auto max-w-md py-20" role="status">
+      {phase === 'signing-out' ? 'Signing out…' : 'Checking your session…'}
+    </main>
+  }
   if (enrollment) return <RecoveryCodesStep codes={enrollment.codes} busy={busy} onContinue={continueAfterEnrollment} />
 
   return (
@@ -138,18 +186,19 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit(login)} className="space-y-4">
             <label className="block text-sm font-medium">
               Email
-              <Input type="email" autoComplete="email" {...register('email')} />
+              <Input type="email" autoComplete="email" aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'login-email-error' : undefined} {...register('email')} />
             </label>
             {errors.email && (
-              <p className="text-sm text-red-600">Enter a valid email.</p>
+              <p id="login-email-error" className="auth-field-error text-sm text-red-600">Enter a valid email.</p>
             )}
             <PasswordInput
               label="Password"
               autoComplete="current-password"
               {...register('password')}
             />
-            <Button type="submit" disabled={isSubmitting} className="w-full">
-              {isSubmitting ? 'Signing in…' : 'Sign in'}
+            <Button type="submit" disabled={isSubmitting || busy} className="w-full">
+              {isSubmitting || busy ? 'Signing in…' : 'Sign in'}
             </Button>
           </form>
         ) : (

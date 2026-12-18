@@ -15,7 +15,7 @@ export const adminSidebar = [
     branch('other-accounts', 'Other Accounts', [admin('individuals'), admin('organizations')]),
   ], 'users'),
   branch('team-operations', 'Team Operations', [
-    admin('teams'), admin('team-managers'), admin('team-members'),
+    admin('teams'), admin('administrators'), admin('team-managers'), admin('team-members'),
     branch('task-management', 'Task Management', [admin('tasks'), admin('task-reviews')]),
   ], 'users-round'),
   branch('campaign-operations', 'Campaign Operations', [
