@@ -83,12 +83,13 @@ function fixedDestinations<Role extends StaffRole>(role: Role) {
 }
 
 function moduleDestinations<Role extends StaffRole>(role: Role, modules: readonly { slug: StaffPage<Role>; title: string }[], visible?: ReadonlySet<StaffPage<Role>>) {
+  const superAdminDirectory = new Set(['users', 'influencers', 'brands', 'companies', 'influencer-managers', 'brand-managers', 'individuals', 'administrators', 'team-managers', 'team-members', 'general-settings'])
   return modules.map((module): StaffDestination => ({
     id: `${routePrefix[role]}.${module.slug}` as StaffRouteId,
     path: `modules/${module.slug}`,
     label: module.title,
     requiredRole: role,
-    availability: 'backend-pending',
+    availability: (module.slug === 'users' && role === 'ADMIN') || (role === 'SUPER_ADMIN' && superAdminDirectory.has(module.slug)) ? 'documented' : 'backend-pending',
     menuVisible: visible?.has(module.slug) ?? true,
   }))
 }

@@ -9,6 +9,13 @@ function leaves(nodes: readonly ResolvedNavigationNode[]): ResolvedNavigationNod
 }
 
 describe('shared staff sidebar', () => {
+  it('marks the Admin and Super Admin user directory as available for the active role', () => {
+    for (const role of ['ADMIN', 'SUPER_ADMIN'] as const) {
+      const directory = staffDestinations[role].find(destination => destination.id === `${role === 'ADMIN' ? 'admin' : 'super-admin'}.users`)
+      expect(directory?.availability).toBe('documented')
+      expect(directory?.path).toBe('modules/users')
+    }
+  })
   it.each(STAFF_ROLES)('lists every approved route exactly once for %s', (role) => {
     const pages = leaves(resolveNavigation(role))
     const expected = staffDestinations[role].filter((destination) => destination.menuVisible)

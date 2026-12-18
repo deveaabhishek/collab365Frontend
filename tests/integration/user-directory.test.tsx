@@ -55,8 +55,7 @@ it.each([['ADMIN', '/admin'], ['SUPER_ADMIN', '/super-admin']] as const)(
         if (directoryStatus !== 200) throw new AxiosError('Fixture directory failure', 'ERR_BAD_RESPONSE', request, undefined, {
           config: request, data: {}, status: directoryStatus, statusText: String(directoryStatus), headers: { 'x-request-id': 'directory-fixture' },
         })
-        // An opaque transport fixture deliberately supplies no directory schema.
-        return { config: request, data: 'private payload fixture', status: 200, statusText: 'OK', headers: {} }
+        return { config: request, data: { data: { items: [{ id: 'user-fixture', email: 'user@example.test', displayName: 'Fixture User', accountType: 'PUBLIC', status: 'ACTIVE', roles: ['INDIVIDUAL'], emailVerified: false, createdAt: '2026-12-17T10:00:00.000Z' }], page: 1, size: 20, total: 1, hasMore: false } }, status: 200, statusText: 'OK', headers: {} }
       }
       const data = request.url === '/api/v1/me' ? { id: 'staff-fixture', activeRole: role, roles: [role] } : {}
       return { config: request, data: { data }, status: 200, statusText: 'OK', headers: {} }
@@ -73,24 +72,25 @@ it.each([['ADMIN', '/admin'], ['SUPER_ADMIN', '/super-admin']] as const)(
     expect(directoryRequests).toEqual([])
     await user.type(screen.getByLabelText('Authenticator or recovery code'), '123456')
     await user.click(screen.getByRole('button', { name: /^Verify$/ }))
+    await screen.findByRole('heading', { name: role === 'ADMIN' ? 'Operations workspace' : 'Platform control center' })
+    expect(tokens.getAccess()).toBe('fixture-access')
     await user.click(await screen.findByRole('button', { name: 'User Management' }))
     await user.click(await screen.findByRole('link', { name: /all users/i }))
     expect(window.location.pathname).toBe(`${route}/modules/users`)
 
     await screen.findByText('The service is temporarily unavailable.')
     expect(screen.getByText('Request ID directory-fixture')).toBeInTheDocument()
-    expect(directoryRequests).toEqual([{ page: 1, size: 20 }])
+    expect(directoryRequests).toEqual([{ page: 1, size: 20, sort: 'newest' }])
 
     directoryStatus = 200
     await user.click(screen.getByRole('button', { name: 'Retry' }))
-    await screen.findByRole('heading', { name: 'Directory response needs verification' })
-    expect(screen.queryByText('private payload fixture')).not.toBeInTheDocument()
-    expect(screen.queryByRole('table')).not.toBeInTheDocument()
+    await screen.findByText('Fixture User')
+    expect(screen.getByRole('table')).toBeInTheDocument()
+    expect(screen.getByText('user@example.test')).toBeInTheDocument()
 
     directoryStatus = 403
-    await user.click(screen.getByRole('button', { name: 'Reload' }))
+    await user.selectOptions(screen.getByLabelText('Account type'), 'PUBLIC')
     await screen.findByText('You do not have permission to view this directory.')
-    expect(screen.queryByRole('button', { name: 'Retry' })).not.toBeInTheDocument()
-    expect(directoryRequests).toEqual(Array(3).fill({ page: 1, size: 20 }))
+    expect(directoryRequests).toEqual([{ page: 1, size: 20, sort: 'newest' }, { page: 1, size: 20, sort: 'newest' }, { page: 1, size: 20, accountType: 'PUBLIC', sort: 'newest' }])
   }, 20_000,
 )

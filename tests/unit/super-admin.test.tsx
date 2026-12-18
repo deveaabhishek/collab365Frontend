@@ -31,12 +31,14 @@ describe('Super Admin boundary', () => {
     store.dispatch(clearUser())
   })
 
-  it('keeps all proposed administration modules backend-pending', () => {
+  it('marks account directories as available while keeping other modules pending', () => {
     expect(adminModules.length).toBeGreaterThan(25)
     expect(new Set(adminModules.map(module => module.slug)).size).toBe(adminModules.length)
     expect(getAdminModule('users')?.priority).toBe('P0')
     expect(getAdminModule('administrators')?.priority).toBe('P0')
-    expect(superAdminCapabilities.userAdministration).toBe('BACKEND_PENDING')
+    expect(superAdminCapabilities.userAdministration).toBe('DOCUMENTED')
+    expect(staffDestinations.SUPER_ADMIN.find(destination => destination.id === 'super-admin.influencers')?.availability).toBe('documented')
+    expect(staffDestinations.SUPER_ADMIN.find(destination => destination.id === 'super-admin.payments')?.availability).toBe('backend-pending')
     expect(superAdminCapabilities.ownSessions).toBe('DOCUMENTED')
   })
 })
