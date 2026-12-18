@@ -15,6 +15,10 @@ Open `http://localhost:3000/login` and sign in with an approved account provisio
 
 Staff workspaces require sign-in with a provisioned account and any MFA challenge returned by the backend. Use the automated fixtures to run staff UI checks without a live account.
 
+Set `VITE_ENABLE_SAMPLE_WORKSPACE=true` in `.env.local` for development or the staging build environment for an approved demo. Sign in through the usual flow. Eligible operational pages display **Sample workspace data** and task edits reset on reload. Production builds ignore the setting. [Frontend data-source inventory](docs/audit/FRONTEND_DATA_SOURCES.md)
+
+The local environment example enables temporary tab session persistence. Set `VITE_AUTH_SESSION_STORAGE=false` in your local override to disable it. Use a separate environment configuration for deployments. [Session storage and security details](docs/checkpoints/SESSION_STORAGE_CHECKPOINT.md)
+
 ## Checks
 
 ```sh
@@ -28,6 +32,8 @@ npm run audit
 ```
 
 Run `npx playwright install chromium` once before the browser test, or set `PLAYWRIGHT_CHANNEL=chrome` to use an installed Chrome. The local build above verifies compilation. For a production build, set `VITE_PRODUCTION_API_BASE_URL` and run `npm run build`. For staging, set `VITE_STAGING_API_BASE_URL` and run `npm run build -- --mode staging`. [API connection and cutover guide](docs/API_CONNECTION_GUIDE.md)
+
+Set `PLAYWRIGHT_SAMPLE_WORKSPACE=1` and run `npm run test:e2e -- tests/e2e/sample-workspace.spec.ts` to exercise the enabled preview separately from standard mode.
 
 ## Scope and status
 

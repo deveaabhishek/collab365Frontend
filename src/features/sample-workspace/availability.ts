@@ -1,0 +1,75 @@
+﻿
+
+export type PreviewView = 'overview' | 'reports' | 'campaigns' | 'collaborations' | 'applications' | 'tasks' | 'activity' | 'calendar' | 'finance'
+
+
+// Existing authenticated destinations eligible for operational examples.
+export const previewDestinations = {
+  'super-admin.dashboard': 'overview',
+  'super-admin.platform-activity': 'activity',
+  'super-admin.reports': 'reports',
+  'super-admin.campaigns': 'campaigns',
+  'super-admin.applications': 'applications',
+  'super-admin.collaborations': 'collaborations',
+  'super-admin.deliverables': 'tasks',
+  'super-admin.financial-dashboard': 'finance',
+  'super-admin.commissions': 'finance',
+  'admin.dashboard': 'overview',
+  'admin.activity': 'activity',
+  'admin.tasks': 'tasks',
+  'admin.task-reviews': 'tasks',
+  'admin.campaigns': 'campaigns',
+  'admin.applications': 'applications',
+  'admin.collaborations': 'collaborations',
+  'admin.deliverables': 'tasks',
+  'admin.content-approvals': 'tasks',
+  'admin.operational-reports': 'reports',
+  'admin.campaign-reports': 'reports',
+  'admin.team-reports': 'reports',
+  'team-manager.dashboard': 'overview',
+  'team-manager.activity': 'activity',
+  'team-manager.team-workload': 'reports',
+  'team-manager.team-performance': 'reports',
+  'team-manager.all-tasks': 'tasks',
+  'team-manager.task-board': 'tasks',
+  'team-manager.pending-tasks': 'tasks',
+  'team-manager.overdue-tasks': 'tasks',
+  'team-manager.completed-tasks': 'tasks',
+  'team-manager.task-calendar': 'calendar',
+  'team-manager.review-queue': 'tasks',
+  'team-manager.changes-requested': 'tasks',
+  'team-manager.influencer-operations': 'tasks',
+  'team-manager.campaign-operations': 'campaigns',
+  'team-manager.daily-reports': 'reports',
+  'team-manager.weekly-reports': 'reports',
+  'team-manager.monthly-reports': 'reports',
+  'team-manager.task-reports': 'reports',
+  'team-manager.member-performance': 'reports',
+  'team-member.dashboard': 'overview',
+  'team-member.activity': 'activity',
+  'team-member.today': 'tasks',
+  'team-member.all-tasks': 'tasks',
+  'team-member.pending-tasks': 'tasks',
+  'team-member.in-progress': 'tasks',
+  'team-member.overdue-tasks': 'tasks',
+  'team-member.blocked-tasks': 'tasks',
+  'team-member.completed-tasks': 'tasks',
+  'team-member.task-board': 'tasks',
+  'team-member.task-calendar': 'calendar',
+  'team-member.submit-work': 'tasks',
+  'team-member.my-submissions': 'tasks',
+  'team-member.awaiting-review': 'tasks',
+  'team-member.corrections-required': 'tasks',
+  'team-member.campaign-tasks': 'tasks',
+  'team-member.influencer-tasks': 'tasks',
+  'team-member.daily-report': 'reports',
+  'team-member.weekly-report': 'reports',
+  'team-member.monthly-report': 'reports',
+  'team-member.my-performance': 'reports',
+} as const satisfies Record<string, PreviewView>
+
+export function getPreviewView(destination: string | undefined): PreviewView | undefined {
+  return destination && Object.hasOwn(previewDestinations, destination)
+    ? previewDestinations[destination as keyof typeof previewDestinations]
+    : undefined
+}

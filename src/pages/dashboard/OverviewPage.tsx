@@ -1,10 +1,14 @@
 ﻿import { ArrowRight, Bell, Building2, CheckCircle2, Settings, UserRound } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { lazy, Suspense } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { hasOrganizations, hasProfile, useWorkspace } from '../../features/workspace/workspace'
 import { notificationsApi, onboardingApi, influencerApi, individualApi } from '../../api/endpoints'
 import { label, record } from '../../lib/data'
 import { Card } from '../../components/ui'
+
+
+const SampleWorkspace = __CM365_PREVIEW_DATA__ ? lazy(() => import('../../features/sample-workspace/SampleWorkspace')) : null
 
 export default function OverviewPage() {
   const { home, user } = useWorkspace()
@@ -88,6 +92,9 @@ export default function OverviewPage() {
           </Link>
         ))}
       </div>
+      {SampleWorkspace && <Suspense fallback={<p role="status">Loading sample workspace…</p>}>
+        <SampleWorkspace key={role} role={role} view="overview" />
+      </Suspense>}
     </>
   )
 }
