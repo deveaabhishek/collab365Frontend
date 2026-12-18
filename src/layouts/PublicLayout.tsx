@@ -1,9 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { lazy, Suspense, useEffect, useRef } from 'react'
 import { Outlet, useLocation } from 'react-router-dom'
-import { AmbientSparks, HomeFooter, HomeHeader } from '../features/homepage'
+import { HomeFooter, HomeHeader } from '../features/homepage'
 import { publicMotionEnabled } from '../features/homepage/motion'
 import '../features/homepage/styles/homepage.css'
 import '../features/homepage/styles/motion.css'
+import '../features/auth/split-auth.css'
+
+const AuthCollage = lazy(() => import('../features/auth/AuthCollage'))
 
 export default function PublicLayout() {
   const root = useRef<HTMLDivElement>(null)
@@ -22,8 +25,10 @@ export default function PublicLayout() {
 
   return <div ref={root} className="home-page" id="home" data-public-motion={publicMotionEnabled ? '' : undefined}>
     <HomeHeader />
-    {isHome ? <Outlet /> : <div className={isAuth ? 'public-interior public-interior--auth' : 'public-interior public-interior--content'}>
-      {isAuth && publicMotionEnabled && <AmbientSparks count={8} />}
+    {isHome ? <Outlet /> : <div className={isAuth ? 'public-interior public-interior--auth auth-split' : 'public-interior public-interior--content'}>
+      {isAuth && <Suspense fallback={<div className="auth-collage" aria-hidden="true" />}>
+        <AuthCollage />
+      </Suspense>}
       <Outlet />
     </div>}
     <HomeFooter />

@@ -43,7 +43,7 @@
 }
 
 @keyframes auth-reveal {
-  from { opacity: .72; transform: translateY(8px) scale(.993); }
+  from { opacity: .72; transform: translateY(12px) scale(.993); }
   to { opacity: 1; transform: none; }
 }
 
@@ -137,13 +137,12 @@
   [data-public-motion] .home-hero-media { --reveal-delay: calc(var(--motion-stagger) * 3); }
 
   [data-public-motion] .home-registration,
-  [data-public-motion] .home-final-cta,
-  [data-public-motion] .public-interior--auth {
+  [data-public-motion] .home-final-cta {
     position: relative;
     isolation: isolate;
   }
 
-  [data-public-motion] :is(.public-interior--auth, .home-final-cta, .home-registration)::before {
+  [data-public-motion] :is(.home-final-cta, .home-registration)::before {
     position: absolute;
     inset: 0;
     z-index: -1;
@@ -157,8 +156,7 @@
   [data-public-motion] .home-registration::before {
     background: radial-gradient(ellipse at 75% 32%, #ffffff6e, transparent 59%);
   }
-  [data-public-motion] :is(.home-registration, .home-final-cta)[data-motion-active]::before,
-  [data-public-motion] .public-interior--auth::before { animation-play-state: running; }
+  [data-public-motion] :is(.home-registration, .home-final-cta)[data-motion-active]::before { animation-play-state: running; }
 
   [data-public-motion] .ambient-sparks span {
     position: absolute;
@@ -179,8 +177,7 @@
   .ambient-sparks span:nth-child(6) { --spark-x: 90%; --spark-y: 67%; --spark-size: 2px; --spark-delay: -6s; }
   .ambient-sparks span:nth-child(7) { --spark-x: 31%; --spark-y: 81%; --spark-duration: 12s; --spark-delay: -4s; }
   .ambient-sparks span:nth-child(8) { --spark-x: 7%; --spark-y: 48%; --spark-size: 2px; --spark-delay: -9s; }
-  [data-public-motion] .home-final-cta[data-motion-active] .ambient-sparks span,
-  [data-public-motion] .public-interior--auth .ambient-sparks span { animation-play-state: running; }
+  [data-public-motion] .home-final-cta[data-motion-active] .ambient-sparks span { animation-play-state: running; }
 
   [data-public-motion] .home-registration[data-motion-revealed] :is(h2, p, .home-registration-action .home-button),
   [data-public-motion] .home-audiences[data-motion-revealed] h2,
@@ -307,7 +304,7 @@
 }
 
 [data-public-motion][data-motion-paused] :is(.hero-ambient-glow, .home-hero-media img, .home-audience-image img, .ambient-sparks span),
-[data-public-motion][data-motion-paused] :is(.home-registration, .home-final-cta, .public-interior--auth)::before {
+[data-public-motion][data-motion-paused] :is(.home-registration, .home-final-cta)::before {
   animation-play-state: paused !important;
 }
 
