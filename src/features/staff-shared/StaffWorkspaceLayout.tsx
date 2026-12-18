@@ -1,5 +1,6 @@
 ﻿import { Suspense, useMemo } from 'react'
 import { Link, Navigate, Outlet, matchPath, useLocation } from 'react-router-dom'
+import { lazy, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Bell } from 'lucide-react'
 import { toast } from 'sonner'
@@ -9,6 +10,11 @@ import type { Badge } from './navigation-model'
 import { destinationHref, staffDestinations, staffPaths } from './staff-routes'
 import StaffSidebar from './StaffSidebar'
 import { errorMessage, record } from '../../lib/data'
+import { getPreviewView } from '../sample-workspace/availability'
+import type { TaskOverrides, TaskStatus } from '../sample-workspace/data'
+import type { StaffRole } from './staff-routes'
+
+const SampleWorkspace = __CM365_PREVIEW_DATA__ ? lazy(() => import('../sample-workspace/SampleWorkspace')) : null
 
 export default function StaffWorkspaceLayout() {
   const { user, home: base, logout } = useWorkspace()
@@ -19,6 +25,8 @@ export default function StaffWorkspaceLayout() {
   const destinations = role ? staffDestinations[role] : []
   const destination = destinations.find((item) => matchPath(destinationHref(base, item), pathname))
   const activePath = activeNavigationPath(nodes, destination?.id)
+  const previewView = SampleWorkspace ? getPreviewView(destination?.id) : undefined
+  const [sampleTasks, setSampleTasks] = useState<Partial<Record<StaffRole, TaskOverrides>>>({})
   const notifications = destinations.find((item) => item.path === staffPaths.notifications)
   const settings = destinations.find((item) => item.path === staffPaths.settings)
   const notificationsVisible = notifications && activeNavigationPath(nodes, notifications.id).length > 0
@@ -37,6 +45,10 @@ export default function StaffWorkspaceLayout() {
   if (!role) return <Navigate to="/forbidden" replace />
   const labels = staffWorkspaceLabels[role]
   const title = activePath.at(-1)?.label ?? destination?.label ?? labels.role
+
+  function updateSampleTask(id: string, status: TaskStatus) {
+    if (role) setSampleTasks(current => ({ ...current, [role]: { ...current[role], [id]: status } }))
+  }
 
   return (
     <StaffSidebar
@@ -70,7 +82,11 @@ export default function StaffWorkspaceLayout() {
           </Link>}
         </header>
         <main className="mx-auto w-full max-w-[1600px] px-5 py-7 lg:px-8 lg:py-9">
-          <Suspense fallback={<p role="status">Loading page…</p>}><Outlet /></Suspense>
+          <Suspense fallback={<p role="status">Loading page…</p>}>
+            {(!previewView || previewView === 'overview') && <Outlet />}
+            {SampleWorkspace && previewView && <SampleWorkspace key={destination?.id} role={role} view={previewView}
+              destination={destination?.id} title={title} overrides={sampleTasks[role]} onTaskStatus={updateSampleTask} />}
+          </Suspense>
         </main>
       </>}
     </StaffSidebar>

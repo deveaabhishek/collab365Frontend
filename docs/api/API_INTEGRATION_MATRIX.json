@@ -375,7 +375,7 @@
     "clientFunction": "authApi.me",
     "uiConnected": true,
     "consumers": [
-      "src/features/auth/useAuth.ts"
+      "src/features/auth/session-lifecycle.ts"
     ],
     "backendMounted": true,
     "mountedBaseline": true,
