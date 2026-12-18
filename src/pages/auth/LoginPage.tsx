@@ -138,10 +138,11 @@ export default function LoginPage() {
           <form onSubmit={handleSubmit(login)} className="space-y-4">
             <label className="block text-sm font-medium">
               Email
-              <Input type="email" autoComplete="email" {...register('email')} />
+              <Input type="email" autoComplete="email" aria-invalid={!!errors.email}
+                aria-describedby={errors.email ? 'login-email-error' : undefined} {...register('email')} />
             </label>
             {errors.email && (
-              <p className="text-sm text-red-600">Enter a valid email.</p>
+              <p id="login-email-error" className="auth-field-error text-sm text-red-600">Enter a valid email.</p>
             )}
             <PasswordInput
               label="Password"

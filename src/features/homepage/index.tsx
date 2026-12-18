@@ -1,9 +1,18 @@
-import { useState } from 'react'
+import { lazy, Suspense, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Menu, X, ArrowUpRight, ArrowRight } from 'lucide-react'
 import logo from '../../assets/images/homepage/logo.webp'
 import hero from '../../assets/images/homepage/hero-collaboration.webp'
 import { audiences, type Audience } from './data/audience.data'
+import { publicMotionEnabled, useCardTilt, useMotionViewport } from './motion'
+
+const HeroAtmosphere = lazy(() => import('./Atmosphere'))
+
+export function AmbientSparks({ count }: { count: 5 | 8 }) {
+  return <div className="ambient-sparks" aria-hidden="true">
+    {Array.from({ length: count }, (_, index) => <span key={index} />)}
+  </div>
+}
 
 const navigation = [
   { label: 'Home', href: '/' },
@@ -25,10 +34,13 @@ export function HomeHeader() {
 }
 
 export function HeroSection() {
-  return <section className="home-hero" aria-labelledby="home-title"><div className="home-container home-hero-inner">
+  const heroViewport = useMotionViewport<HTMLElement>()
+  return <section ref={heroViewport} className="home-hero" aria-labelledby="home-title">
+    {publicMotionEnabled && <Suspense fallback={null}><HeroAtmosphere /></Suspense>}
+    <div className="home-container home-hero-inner">
     <div className="home-hero-copy">
       <p className="home-eyebrow">Influencer Marketing Platform</p>
-      <h1 id="home-title">Make your next <span>collab count.</span></h1>
+      <h1 id="home-title"><span className="home-title-main">Make your next</span>{' '}<span className="home-title-accent">collab count.</span></h1>
       <p className="home-hero-description">Find the creative partners, brands, and talent who can bring your next project to life.</p>
       <div className="home-actions"><Link className="home-button home-button-primary" to="/register">Get Started <ArrowUpRight size={18} aria-hidden="true" /></Link><a className="home-button home-button-outline" href="#who-its-for">Explore Platform <ArrowRight size={18} aria-hidden="true" /></a></div>
     </div>
@@ -37,7 +49,8 @@ export function HeroSection() {
 }
 
 export function RegistrationSection() {
-  return <section className="home-registration" id="how-it-works" aria-labelledby="home-registration-title"><div className="home-container home-registration-inner">
+  const section = useMotionViewport<HTMLElement>()
+  return <section ref={section} className="home-registration" id="how-it-works" aria-labelledby="home-registration-title"><div className="home-container home-registration-inner">
     <div><p className="home-section-kicker">A place to make your next move</p><h2 id="home-registration-title">Join the community</h2><p>Find creative partners and build meaningful collaborations.</p></div>
     <div className="home-registration-action"><p>Create your account, choose the roles that fit your work, and start connecting with the right people.</p><Link className="home-button home-button-deep" to="/register">Create your account <ArrowRight size={18} aria-hidden="true" /></Link><span>Already have an account? <Link to="/login">Login</Link></span></div>
   </div></section>
@@ -45,15 +58,22 @@ export function RegistrationSection() {
 
 function AudienceCard({ audience }: { audience: Audience }) {
   const to = audience.role ? `/register?role=${audience.role}` : '/register'
-  return <li><Link to={to} className="home-audience-card"><img src={audience.image} alt="" loading="lazy" /><div><h3>{audience.title}</h3><p>{audience.description}</p></div></Link></li>
+  const item = useMotionViewport<HTMLLIElement>()
+  const tilt = useCardTilt()
+  return <li ref={item}><Link to={to} className="home-audience-card" {...tilt}>
+    <div className="home-audience-image"><img src={audience.image} alt="" loading="lazy" /></div>
+    <div className="home-audience-copy"><h3>{audience.title}</h3><p>{audience.description}</p></div>
+  </Link></li>
 }
 
 export function AudienceSection() {
-  return <section className="home-audiences" id="who-its-for" aria-labelledby="home-audiences-title"><h2 id="home-audiences-title">Find the right people<br />for your work</h2><ul className="home-audience-grid">{audiences.map(audience => <AudienceCard key={audience.title} audience={audience} />)}</ul></section>
+  const section = useMotionViewport<HTMLElement>()
+  return <section ref={section} className="home-audiences" id="who-its-for" aria-labelledby="home-audiences-title"><h2 id="home-audiences-title">Find the right people<br />for your work</h2><ul className="home-audience-grid">{audiences.map(audience => <AudienceCard key={audience.title} audience={audience} />)}</ul></section>
 }
 
 export function FinalCTASection() {
-  return <section className="home-final-cta" aria-labelledby="home-final-title"><div className="home-container home-final-inner"><div><h2 id="home-final-title">Ready to make your next collaboration count?</h2><p>Connect with creators, discover new opportunities and build meaningful brand collaborations.</p></div><div className="home-final-actions"><Link className="home-button home-button-primary" to="/register">Create Account <ArrowUpRight size={18} aria-hidden="true" /></Link><Link className="home-button home-button-outline" to="/login">Login</Link></div></div></section>
+  const section = useMotionViewport<HTMLElement>()
+  return <section ref={section} className="home-final-cta" aria-labelledby="home-final-title"><AmbientSparks count={5} /><div className="home-container home-final-inner"><div><h2 id="home-final-title">Ready to make your next collaboration count?</h2><p>Connect with creators, discover new opportunities and build meaningful brand collaborations.</p></div><div className="home-final-actions"><Link className="home-button home-button-primary" to="/register">Create Account <ArrowUpRight size={18} aria-hidden="true" /></Link><Link className="home-button home-button-outline" to="/login">Login</Link></div></div></section>
 }
 
 export function HomeFooter() {

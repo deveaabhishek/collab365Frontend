@@ -69,25 +69,29 @@ export default function RegisterPage() {
         <form onSubmit={handleSubmit(submit)} className="space-y-4">
           <label className="block text-sm font-medium">
             Display name
-            <Input {...register('displayName')} />
+            <Input aria-invalid={!!errors.displayName} aria-describedby={errors.displayName ? 'register-name-error' : undefined}
+              {...register('displayName')} />
           </label>
           {errors.displayName && (
-            <p className="text-sm text-red-600">Enter a display name.</p>
+            <p id="register-name-error" className="auth-field-error text-sm text-red-600">Enter a display name.</p>
           )}
           <label className="block text-sm font-medium">
             Email
-            <Input type="email" {...register('email')} />
+            <Input type="email" aria-invalid={!!errors.email} aria-describedby={errors.email ? 'register-email-error' : undefined}
+              {...register('email')} />
           </label>
           {errors.email && (
-            <p className="text-sm text-red-600">Enter a valid email.</p>
+            <p id="register-email-error" className="auth-field-error text-sm text-red-600">Enter a valid email.</p>
           )}
           <PasswordInput
             label="Password"
             autoComplete="new-password"
+            aria-invalid={!!errors.password}
+            aria-describedby={errors.password ? 'register-password-error' : undefined}
             {...register('password')}
           />
           {errors.password && (
-            <p className="text-sm text-red-600">
+            <p id="register-password-error" className="auth-field-error text-sm text-red-600">
               Use at least 12 characters.
             </p>
           )}
@@ -104,7 +108,7 @@ export default function RegisterPage() {
                 {serverRoles.map((role) => (
                   <label
                     key={role}
-                    className="flex items-center gap-2 rounded-xl border p-3 text-sm"
+                    className="auth-role-option flex items-center gap-2 rounded-xl border p-3 text-sm"
                   >
                     <input
                       type="radio"
@@ -118,7 +122,7 @@ export default function RegisterPage() {
                   </label>
                 ))}
                 {combinedAvailable && (
-                  <label className="flex items-center gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
+                  <label className="auth-role-option flex items-center gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
                     <input
                       type="checkbox"
                       checked={roleChoice === 'combined'}
