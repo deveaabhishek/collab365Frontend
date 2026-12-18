@@ -1,4 +1,4 @@
-# Opt-in tab session persistence
+# Tab session persistence
 
 The private rollback ref `refs/checkpoints/pre-session-storage-20261218-1309` resolves to `af3990de7808f4e8a99cdda4d6bd726ac8123801`. It captures the working source on `feature/secure-persistent-auth-session`, including the previous uncommitted session work, with `4c55873f9596a5eca6a45b63263ccc640922f2cc` as its parent. The snapshot was verified using a separate Git index and excludes ignored environment files and build output.
 
@@ -11,7 +11,7 @@ git worktree add --detach ../collab365Frontend-before-session-storage refs/check
 
 ## Deployment and security review
 
-Set `VITE_AUTH_SESSION_STORAGE=true` in an approved frontend build or development environment. Restart Vite or rebuild. The fallback requires a secure browser context, an HTTPS API, and browser Web Locks. The default leaves tab persistence disabled. Set the flag to `false` and rebuild to roll back persistence behavior while keeping the session guards. On startup with persistence disabled, the app removes its saved credential entry.
+Tab persistence is automatic after successful sign-in or completed staff MFA. It requires a secure browser context and browser Web Locks. Deployed API connections use HTTPS, and local loopback development may use HTTP.
 
 The adapter writes one versioned pair under `cm365.auth.session.v1`, scoped to the current tab, frontend origin, API origin, and API version. It writes no passwords, MFA challenges, recovery codes, or user records. Staff enrollment waits for the existing recovery-code acknowledgment before activating and saving the session. The application never reads or writes credentials in local storage. It tries to remove an app-owned copy of the key from local storage and preserves unrelated settings. No other legacy credential keys were found in the frontend history.
 

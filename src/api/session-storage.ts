@@ -1,7 +1,6 @@
 import { apiConfig } from '../config/env'
 
 export const sessionStorageKey = 'cm365.auth.session.v1'
-export const sessionPersistenceEnabled = import.meta.env.VITE_AUTH_SESSION_STORAGE === 'true'
 
 export type StoredSession = {
   id: string
@@ -10,7 +9,9 @@ export type StoredSession = {
 }
 
 function available() {
-  return window.isSecureContext && new URL(apiConfig.baseUrl).protocol === 'https:' && Boolean(navigator.locks)
+  // The API configuration accepts plain HTTP only for local loopback requests.
+  const supportedApi = apiConfig.environment === 'local' || new URL(apiConfig.baseUrl).protocol === 'https:'
+  return window.isSecureContext && supportedApi && Boolean(navigator.locks)
 }
 
 function clearLegacyStoredSession() {
@@ -24,7 +25,7 @@ export function clearStoredSession() {
 }
 
 export function readStoredSession(): StoredSession | null {
-  if (!sessionPersistenceEnabled || !available()) {
+  if (!available()) {
     clearStoredSession()
     return null
   }
@@ -51,7 +52,7 @@ export function writeStoredSession({ id, accessToken, refreshToken }: StoredSess
 }
 
 export function claimStoredSession(id: string): Promise<(() => void) | null> {
-  if (!available()) return Promise.reject(new Error('Tab session storage requires a secure page, an HTTPS API and browser Web Locks.'))
+  if (!available()) return Promise.reject(new Error('Tab session storage requires HTTPS or localhost and a browser with Web Locks.'))
   // Session storage copied by an opener or Duplicate Tab can contain the same
   // single-use refresh token. Only one document may use that credential pair.
   return new Promise((resolve, reject) => {

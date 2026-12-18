@@ -17,7 +17,7 @@ Staff workspaces require sign-in with a provisioned account and any MFA challeng
 
 Set `VITE_ENABLE_SAMPLE_WORKSPACE=true` in `.env.local` for development or the staging build environment for an approved demo. Sign in through the usual flow. Eligible operational pages display **Sample workspace data** and task edits reset on reload. Production builds ignore the setting. [Frontend data-source inventory](docs/audit/FRONTEND_DATA_SOURCES.md)
 
-The local environment example enables temporary tab session persistence. Set `VITE_AUTH_SESSION_STORAGE=false` in your local override to disable it. Use a separate environment configuration for deployments. [Session storage and security details](docs/checkpoints/SESSION_STORAGE_CHECKPOINT.md)
+Authentication saves credentials in the current tab's sessionStorage after sign-in and required MFA. [Session storage and security details](docs/checkpoints/SESSION_STORAGE_CHECKPOINT.md)
 
 ## Checks
 

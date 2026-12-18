@@ -4,12 +4,11 @@ import { createServer } from 'vite'
 const apiOrigin = 'https://persistent-session.example.test'
 const storageKey = 'cm365.auth.session.v1'
 
-test('opt-in tab session restores the exact route, rotates credentials, and is removed on logout', async ({ context, page }, testInfo) => {
+test('tab session restores the exact route, rotates credentials, and is removed on logout', async ({ context, page }, testInfo) => {
   const frontend = await createServer({
     mode: 'development',
     cacheDir: testInfo.outputPath('vite-cache'),
     define: {
-      'import.meta.env.VITE_AUTH_SESSION_STORAGE': JSON.stringify('true'),
       __CM365_API_CONFIG__: JSON.stringify({
         environment: 'local', mode: 'http', baseUrl: apiOrigin, apiVersion: '/api/v1', timeoutMs: 15000, withCredentials: false,
       }),

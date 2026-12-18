@@ -1,4 +1,4 @@
-import { claimStoredSession, clearStoredSession, readStoredSession, sessionPersistenceEnabled, writeStoredSession } from './session-storage'
+import { claimStoredSession, clearStoredSession, readStoredSession, writeStoredSession } from './session-storage'
 
 let accessToken: string | null = null
 let refreshToken: string | null = null
@@ -47,22 +47,20 @@ export const tokens = {
   stopPersistence,
   async establish(value: { accessToken: string; refreshToken: string }) {
     releaseStorage()
-    if (sessionPersistenceEnabled) {
-      const expected = persistenceEpoch
-      const id = crypto.randomUUID()
-      const release = await claimStoredSession(id)
-      if (!release) throw new Error('The browser could not reserve tab session storage.')
-      if (persistenceEpoch !== expected) {
-        release()
-        throw new Error('The session changed. Sign in again.')
-      }
-      stored = { id, release }
-      persist = true
-      try { write(value.accessToken, value.refreshToken) }
-      catch {
-        releaseStorage()
-        throw new Error('The browser could not save the tab session.')
-      }
+    const expected = persistenceEpoch
+    const id = crypto.randomUUID()
+    const release = await claimStoredSession(id)
+    if (!release) throw new Error('The browser could not reserve tab session storage.')
+    if (persistenceEpoch !== expected) {
+      release()
+      throw new Error('The session changed. Sign in again.')
+    }
+    stored = { id, release }
+    persist = true
+    try { write(value.accessToken, value.refreshToken) }
+    catch {
+      releaseStorage()
+      throw new Error('The browser could not save the tab session.')
     }
     tokens.set(value)
   },
