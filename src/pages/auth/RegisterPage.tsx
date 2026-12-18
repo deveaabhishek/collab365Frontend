@@ -18,10 +18,14 @@ const schema = z.object({
 })
 type Values = z.infer<typeof schema>
 
+const combinedRoleLabel = 'Brand, Brand Manager, Influencer, Influencer Manager, Company, Individual'
+
 export default function RegisterPage() {
   const [searchParams] = useSearchParams()
   const requestedRole = searchParams.get('role')
-  const [roles, setRoles] = useState<PublicRole[]>(() => PUBLIC_ROLES.filter(role => role === requestedRole))
+  const [roleChoice, setRoleChoice] = useState<PublicRole | 'combined' | undefined>(
+    () => PUBLIC_ROLES.find(role => role === requestedRole),
+  )
   const navigate = useNavigate()
   const available = useQuery({
     queryKey: ['public-roles'],
@@ -37,10 +41,14 @@ export default function RegisterPage() {
     .filter((code): code is PublicRole =>
       PUBLIC_ROLES.some((role) => role === code),
     )
+  const combinedAvailable = PUBLIC_ROLES.every(role => serverRoles.includes(role))
+
   async function submit(values: Values) {
-    const selectedRoles = roles.filter(role => serverRoles.includes(role))
+    const selectedRoles = roleChoice === 'combined'
+      ? (combinedAvailable ? [...PUBLIC_ROLES] : [])
+      : roleChoice && serverRoles.includes(roleChoice) ? [roleChoice] : []
     if (!selectedRoles.length) {
-      toast.error('Choose at least one role')
+      toast.error('Choose a role option')
       return
     }
     try {
@@ -56,7 +64,7 @@ export default function RegisterPage() {
       <Card>
         <PageTitle
           title="Create your account"
-          description="Choose the roles that match how you will use the platform."
+          description="Choose one role or select the combined option."
         />
         <form onSubmit={handleSubmit(submit)} className="space-y-4">
           <label className="block text-sm font-medium">
@@ -84,7 +92,7 @@ export default function RegisterPage() {
             </p>
           )}
           <fieldset>
-            <legend className="mb-2 text-sm font-medium">Your roles</legend>
+            <legend className="mb-2 text-sm font-medium">Role options</legend>
             {available.isLoading ? (
               <p>Loading roles…</p>
             ) : available.isError ? (
@@ -96,22 +104,29 @@ export default function RegisterPage() {
                 {serverRoles.map((role) => (
                   <label
                     key={role}
-                    className="flex gap-2 rounded-xl border p-3 text-sm"
+                    className="flex items-center gap-2 rounded-xl border p-3 text-sm"
                   >
                     <input
-                      type="checkbox"
-                      checked={roles.includes(role)}
-                      onChange={(event) =>
-                        setRoles(
-                          event.target.checked
-                            ? [...roles, role]
-                            : roles.filter((item) => item !== role),
-                        )
-                      }
+                      type="radio"
+                      name="registration-role"
+                      value={role}
+                      className="accent-[#592e9d]"
+                      checked={roleChoice === role}
+                      onChange={() => setRoleChoice(role)}
                     />
                     {role.replaceAll('_', ' ')}
                   </label>
                 ))}
+                {combinedAvailable && (
+                  <label className="flex items-center gap-2 rounded-xl border p-3 text-sm sm:col-span-2">
+                    <input
+                      type="checkbox"
+                      checked={roleChoice === 'combined'}
+                      onChange={(event) => setRoleChoice(event.target.checked ? 'combined' : undefined)}
+                    />
+                    {combinedRoleLabel}
+                  </label>
+                )}
               </div>
             )}
           </fieldset>
